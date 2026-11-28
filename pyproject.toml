@@ -47,6 +47,9 @@ packages = ["src/terrakit"]
 "skills" = "terrakit/_bundled_skills"
 "blueprints" = "terrakit/_bundled_blueprints"
 
+[tool.uv]
+link-mode = "copy"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
