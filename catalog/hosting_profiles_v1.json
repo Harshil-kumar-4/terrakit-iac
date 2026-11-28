@@ -1,0 +1,1286 @@
+{
+  "catalog_version": "1.0.0",
+  "effective_date": "2026-01-01",
+  "currency": "USD",
+  "pricing_basis": "730h monthly on-demand baseline (exact fixed-point Decimal strings; excludes variable egress overages)",
+  "profiles": [
+    {
+      "profile_id": "azure-three-tier-web-public_rapid-dev_lean",
+      "workload": "three-tier-web",
+      "cloud": "azure",
+      "posture": "public_rapid",
+      "availability": "dev_lean",
+      "default_region": "eastus2",
+      "stack_path": "blueprints/three-tier-web/stacks/azure/public_rapid",
+      "summary": "Rapid iteration Azure stack using scale-to-zero Container Apps, Burstable PostgreSQL, and Static Web Apps.",
+      "high_availability": false,
+      "min_replicas": 0,
+      "max_replicas": 3,
+      "backup_retention_days": 7,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Azure Virtual Network",
+          "sku": "VNet_Public_NSG",
+          "monthly_cost_usd": "0.00",
+          "description": "Public/app subnets with strict NSGs and service endpoints (no idle NAT Gateway)."
+        },
+        {
+          "category": "compute",
+          "service": "Azure Container Apps",
+          "sku": "ACA_Consumption_0v5_1Gi",
+          "monthly_cost_usd": "18.00",
+          "description": "Consumption plan container API (0.5 vCPU, 1 GiB RAM) with scale-to-zero."
+        },
+        {
+          "category": "database",
+          "service": "Azure Database for PostgreSQL Flexible Server",
+          "sku": "B_Standard_B1ms",
+          "monthly_cost_usd": "16.80",
+          "description": "Burstable Single-AZ PostgreSQL 16 instance with 32 GiB storage and 7-day backups."
+        },
+        {
+          "category": "frontend",
+          "service": "Azure Static Web Apps",
+          "sku": "SWA_Free",
+          "monthly_cost_usd": "0.00",
+          "description": "Global edge CDN static hosting with managed TLS 1.3 certificate."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Azure Key Vault & Managed Identity",
+          "sku": "KV_Standard_UAMI",
+          "monthly_cost_usd": "1.50",
+          "description": "Key Vault Standard with User-Assigned Managed Identity and GitHub OIDC federation."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Azure Monitor Log Analytics",
+          "sku": "LAW_Basic_5GB",
+          "monthly_cost_usd": "6.20",
+          "description": "Centralized container and database logs (5 GB/mo baseline) with HTTPS-only ingress."
+        }
+      ],
+      "total_monthly_cost_usd": "42.50",
+      "rationale": [
+        "Eliminates idle NAT Gateway and Front Door base fees for low-cost feature development.",
+        "Retains mandatory secretless authentication via User-Assigned Managed Identity and OIDC.",
+        "Single-AZ burstable database and scale-to-zero containers trade cold-start latency for minimal burn."
+      ]
+    },
+    {
+      "profile_id": "azure-three-tier-web-public_rapid-balanced",
+      "workload": "three-tier-web",
+      "cloud": "azure",
+      "posture": "public_rapid",
+      "availability": "balanced",
+      "default_region": "eastus2",
+      "stack_path": "blueprints/three-tier-web/stacks/azure/public_rapid",
+      "summary": "Always-warm Azure public stack with dedicated container replica, B2s PostgreSQL, and Application Insights.",
+      "high_availability": false,
+      "min_replicas": 1,
+      "max_replicas": 6,
+      "backup_retention_days": 14,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Azure Virtual Network",
+          "sku": "VNet_Standard_PIP",
+          "monthly_cost_usd": "3.65",
+          "description": "Segmented subnets with NSG flow rules and Standard static egress IP."
+        },
+        {
+          "category": "compute",
+          "service": "Azure Container Apps",
+          "sku": "ACA_Min1_1vCPU_2Gi",
+          "monthly_cost_usd": "46.00",
+          "description": "Always-warm API container (min 1 replica, 1.0 vCPU, 2 GiB RAM) eliminating cold starts."
+        },
+        {
+          "category": "database",
+          "service": "Azure Database for PostgreSQL Flexible Server",
+          "sku": "B_Standard_B2s",
+          "monthly_cost_usd": "54.60",
+          "description": "2 vCPU / 4 GiB PostgreSQL 16 with 64 GiB storage and 14-day point-in-time restore."
+        },
+        {
+          "category": "frontend",
+          "service": "Azure Static Web Apps",
+          "sku": "SWA_Standard",
+          "monthly_cost_usd": "9.00",
+          "description": "Production SLA static edge CDN with custom domains and preview environments."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Azure Key Vault & Managed Identity",
+          "sku": "KV_Standard_UAMI",
+          "monthly_cost_usd": "2.50",
+          "description": "Key Vault Standard secret references via Managed Identity and GitHub OIDC."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Azure Monitor & Application Insights",
+          "sku": "AppInsights_Standard_10GB",
+          "monthly_cost_usd": "18.25",
+          "description": "Distributed OpenTelemetry tracing, metrics, and 10 GB/mo log ingestion."
+        }
+      ],
+      "total_monthly_cost_usd": "134.00",
+      "rationale": [
+        "Keeps 1 container replica warm and upgrades PostgreSQL to B2s for steady staging or early production traffic.",
+        "Enforces TLS 1.3 and Managed Identity secret retrieval without Private Link overhead.",
+        "Adds Application Insights APM while staying comfortably below $150/mo."
+      ]
+    },
+    {
+      "profile_id": "azure-three-tier-web-public_rapid-prod_ha",
+      "workload": "three-tier-web",
+      "cloud": "azure",
+      "posture": "public_rapid",
+      "availability": "prod_ha",
+      "default_region": "eastus2",
+      "stack_path": "blueprints/three-tier-web/stacks/azure/public_rapid",
+      "summary": "Zone-redundant Azure public stack with Front Door Standard, multi-replica Container Apps, and Zone-HA PostgreSQL.",
+      "high_availability": true,
+      "min_replicas": 2,
+      "max_replicas": 12,
+      "backup_retention_days": 30,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Azure Virtual Network",
+          "sku": "VNet_MultiAZ_LB",
+          "monthly_cost_usd": "18.50",
+          "description": "Multi-zone VNet subnets with Standard zone-redundant load balancing."
+        },
+        {
+          "category": "compute",
+          "service": "Azure Container Apps",
+          "sku": "ACA_ZoneRedundant_2x_1vCPU",
+          "monthly_cost_usd": "92.00",
+          "description": "Zone-redundant Container Apps (min 2 replicas across AZs, 1.0 vCPU, 2 GiB RAM)."
+        },
+        {
+          "category": "database",
+          "service": "Azure Database for PostgreSQL Flexible Server",
+          "sku": "GP_Standard_D2ds_v5_ZoneHA",
+          "monthly_cost_usd": "218.00",
+          "description": "General Purpose D2ds_v5 with synchronous standby replica in secondary AZ and 128 GiB SSD."
+        },
+        {
+          "category": "frontend",
+          "service": "Azure Front Door Standard & Static Web Apps",
+          "sku": "AFD_Standard_SWA",
+          "monthly_cost_usd": "44.00",
+          "description": "Anycast global edge routing with health probes and Static Web Apps Standard."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Azure Key Vault & Managed Identity",
+          "sku": "KV_Standard_HA",
+          "monthly_cost_usd": "4.50",
+          "description": "Zone-replicated Key Vault Standard with Managed Identity and OIDC federation."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Azure Monitor & Application Insights",
+          "sku": "AppInsights_Prod_20GB",
+          "monthly_cost_usd": "35.00",
+          "description": "Production APM, synthetic availability tests, action alerts, and 20 GB/mo logs."
+        }
+      ],
+      "total_monthly_cost_usd": "412.00",
+      "rationale": [
+        "Delivers 99.99% database uptime via synchronous Zone-Redundant PostgreSQL failover.",
+        "Spans Container Apps across Availability Zones behind Azure Front Door Standard.",
+        "Public endpoints remain enabled per public_rapid posture; upgrade to enterprise_hardened for Private Link and WAF."
+      ]
+    },
+    {
+      "profile_id": "azure-three-tier-web-enterprise_hardened-dev_lean",
+      "workload": "three-tier-web",
+      "cloud": "azure",
+      "posture": "enterprise_hardened",
+      "availability": "dev_lean",
+      "default_region": "eastus2",
+      "stack_path": "blueprints/three-tier-web/stacks/azure/enterprise_hardened",
+      "summary": "Zero-public-backend Azure enclave with Private Endpoints, Front Door Premium WAF, HSM CMK, and internal ACA.",
+      "high_availability": false,
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "backup_retention_days": 14,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Azure VNet + Private Link + NAT Gateway",
+          "sku": "VNet_PrivateLink_3PE_NAT",
+          "monthly_cost_usd": "58.40",
+          "description": "Isolated private subnets, 3 Private Endpoints (DB, KV, ACA), Private DNS zones, and NAT Gateway."
+        },
+        {
+          "category": "compute",
+          "service": "Azure Container Apps (Internal VNet)",
+          "sku": "ACA_Internal_VNet_0v5_1Gi",
+          "monthly_cost_usd": "34.00",
+          "description": "Internal-only Container Apps environment (1 replica, 0.5 vCPU, 1 GiB RAM) with zero public IP."
+        },
+        {
+          "category": "database",
+          "service": "Azure Database for PostgreSQL Flexible Server",
+          "sku": "GP_Standard_D2s_v5_Private",
+          "monthly_cost_usd": "109.50",
+          "description": "General Purpose D2s_v5 (required tier for Private Endpoint + CMK encryption), Single-AZ, Entra Auth."
+        },
+        {
+          "category": "frontend",
+          "service": "Azure Front Door Premium + Static Web Apps",
+          "sku": "AFD_Premium_OriginLink",
+          "monthly_cost_usd": "35.00",
+          "description": "Front Door Premium tier bridging edge traffic to internal Container Apps via Private Link origin."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Azure Key Vault Premium HSM & Managed Identity",
+          "sku": "KV_Premium_HSM_CMK_OIDC",
+          "monthly_cost_usd": "6.50",
+          "description": "HSM-backed Customer-Managed Keys (CMK), Key Vault via Private Endpoint, and OIDC identity."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Azure WAF Managed Rules & Log Analytics",
+          "sku": "AFD_WAF_OWASP_SentinelBasic",
+          "monthly_cost_usd": "32.60",
+          "description": "Managed OWASP 3.2 WAF policy on Front Door Premium plus diagnostic audit logs."
+        }
+      ],
+      "total_monthly_cost_usd": "276.00",
+      "rationale": [
+        "Enforces full network isolation: PostgreSQL, Key Vault, and Container Apps expose zero public endpoints.",
+        "Requires General Purpose PostgreSQL SKU and Front Door Premium to support Private Link origins and CMK.",
+        "Preserves all enterprise_hardened security controls while sizing compute and DB at Single-AZ dev minimums."
+      ]
+    },
+    {
+      "profile_id": "azure-three-tier-web-enterprise_hardened-balanced",
+      "workload": "three-tier-web",
+      "cloud": "azure",
+      "posture": "enterprise_hardened",
+      "availability": "balanced",
+      "default_region": "eastus2",
+      "stack_path": "blueprints/three-tier-web/stacks/azure/enterprise_hardened",
+      "summary": "Hardened Azure staging/production stack with dual internal replicas, Private Link, WAF Bot Protection, and HSM CMK.",
+      "high_availability": false,
+      "min_replicas": 2,
+      "max_replicas": 8,
+      "backup_retention_days": 21,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Azure VNet + Private Link + NAT Gateway",
+          "sku": "VNet_PrivateLink_3PE_NAT",
+          "monthly_cost_usd": "64.00",
+          "description": "Private subnets, 3 Private Endpoints, Private DNS zones, NSG deny-by-default, and NAT Gateway."
+        },
+        {
+          "category": "compute",
+          "service": "Azure Container Apps (Internal VNet)",
+          "sku": "ACA_Internal_VNet_2x_1vCPU",
+          "monthly_cost_usd": "88.00",
+          "description": "Internal VNet Container Apps (2 warm replicas, 1.0 vCPU, 2 GiB RAM) with Entra Managed Identity."
+        },
+        {
+          "category": "database",
+          "service": "Azure Database for PostgreSQL Flexible Server",
+          "sku": "GP_Standard_D2ds_v5_Private",
+          "monthly_cost_usd": "138.00",
+          "description": "General Purpose D2ds_v5 with Private Endpoint, CMK encryption at rest, 128 GiB storage, and geo-backup."
+        },
+        {
+          "category": "frontend",
+          "service": "Azure Front Door Premium + Static Web Apps",
+          "sku": "AFD_Premium_PrivateLink",
+          "monthly_cost_usd": "44.00",
+          "description": "Front Door Premium with Private Link origin approval and Static Web Apps Standard."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Azure Key Vault Premium HSM & Managed Identity",
+          "sku": "KV_Premium_HSM_CMK_OIDC",
+          "monthly_cost_usd": "9.50",
+          "description": "HSM-protected CMK auto-rotation, Private Endpoint Key Vault, and federated GitHub OIDC."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Azure WAF Managed Rules & Monitor",
+          "sku": "AFD_WAF_Managed_LAW_15GB",
+          "monthly_cost_usd": "48.50",
+          "description": "OWASP 3.2 + Bot Manager WAF rules, NSG/WAF diagnostic logs, and Application Insights (15 GB/mo)."
+        }
+      ],
+      "total_monthly_cost_usd": "392.00",
+      "rationale": [
+        "Balances enterprise zero-trust networking with Single-AZ database cost discipline for pre-prod or standard workloads.",
+        "Dual container replicas allow zero-downtime rolling deployments inside the private VNet.",
+        "All data paths use TLS 1.3 in transit and HSM-backed Customer-Managed Keys at rest."
+      ]
+    },
+    {
+      "profile_id": "azure-three-tier-web-enterprise_hardened-prod_ha",
+      "workload": "three-tier-web",
+      "cloud": "azure",
+      "posture": "enterprise_hardened",
+      "availability": "prod_ha",
+      "default_region": "eastus2",
+      "stack_path": "blueprints/three-tier-web/stacks/azure/enterprise_hardened",
+      "summary": "Regulated production Azure topology with Zone-Redundant HA PostgreSQL, Private Link, Front Door Premium WAF, and HSM CMK.",
+      "high_availability": true,
+      "min_replicas": 3,
+      "max_replicas": 16,
+      "backup_retention_days": 35,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Azure Zone-HA VNet + Private Link + NAT Gateway",
+          "sku": "VNet_ZoneHA_PrivateLink_4PE_NAT",
+          "monthly_cost_usd": "78.50",
+          "description": "Multi-AZ isolated VNet, 4 Private Endpoints (DB, KV, ACA, Blob), Private DNS, and zone-redundant NAT."
+        },
+        {
+          "category": "compute",
+          "service": "Azure Container Apps (Zone-HA Internal)",
+          "sku": "ACA_ZoneHA_Internal_3x_1vCPU",
+          "monthly_cost_usd": "126.00",
+          "description": "Zone-redundant Workload Profiles internal environment (min 3 replicas across 3 AZs, 1.0 vCPU, 2 GiB)."
+        },
+        {
+          "category": "database",
+          "service": "Azure Database for PostgreSQL Flexible Server",
+          "sku": "GP_Standard_D2ds_v5_ZoneHA_Private",
+          "monthly_cost_usd": "224.00",
+          "description": "Zone-Redundant HA D2ds_v5 PostgreSQL with synchronous standby, Private Endpoint, CMK, and 35-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Azure Front Door Premium + Static Web Apps",
+          "sku": "AFD_Premium_HA_SWA",
+          "monthly_cost_usd": "44.00",
+          "description": "Global Front Door Premium with Private Link origins to internal ACA and SWA Standard."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Azure Key Vault Premium HSM & Managed Identity",
+          "sku": "KV_Premium_HSM_CMK_HA",
+          "monthly_cost_usd": "12.50",
+          "description": "Zone-redundant HSM Customer-Managed Keys, automated rotation, Entra DB auth, and OIDC."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Azure WAF + Defender + Application Insights",
+          "sku": "AFD_WAF_Defender_AppInsights",
+          "monthly_cost_usd": "55.00",
+          "description": "Managed OWASP 3.2 + Bot Manager + rate limiting WAF, Defender for Cloud DB alerts, and 25 GB/mo logs."
+        }
+      ],
+      "total_monthly_cost_usd": "540.00",
+      "rationale": [
+        "Full regulated enterprise reference architecture combining 3-AZ availability with Private Link isolation.",
+        "Front Door Premium terminates public traffic at the edge with OWASP WAF before traversing Private Link.",
+        "Zero static credentials anywhere: GitHub OIDC deploys infrastructure and Entra Managed Identity authenticates runtime."
+      ]
+    },
+    {
+      "profile_id": "aws-three-tier-web-public_rapid-dev_lean",
+      "workload": "three-tier-web",
+      "cloud": "aws",
+      "posture": "public_rapid",
+      "availability": "dev_lean",
+      "default_region": "us-east-1",
+      "stack_path": "blueprints/three-tier-web/stacks/aws/public_rapid",
+      "summary": "Lean AWS developer stack with App Runner, Single-AZ RDS t4g.micro, S3 + CloudFront, and IAM OIDC.",
+      "high_availability": false,
+      "min_replicas": 1,
+      "max_replicas": 3,
+      "backup_retention_days": 7,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Amazon VPC",
+          "sku": "VPC_Public_NoNAT",
+          "monthly_cost_usd": "0.00",
+          "description": "VPC with strict Security Groups and free S3 Gateway Endpoint (avoids idle NAT Gateway charges)."
+        },
+        {
+          "category": "compute",
+          "service": "AWS App Runner",
+          "sku": "AppRunner_0v5_1GB",
+          "monthly_cost_usd": "19.50",
+          "description": "Managed container API service (0.5 vCPU, 1 GB RAM) with built-in TLS and auto-scaling."
+        },
+        {
+          "category": "database",
+          "service": "Amazon RDS for PostgreSQL",
+          "sku": "RDS_Postgres_t4g_micro",
+          "monthly_cost_usd": "16.20",
+          "description": "Graviton3 db.t4g.micro Single-AZ PostgreSQL 16 with 20 GB gp3 storage and 7-day backups."
+        },
+        {
+          "category": "frontend",
+          "service": "Amazon CloudFront & S3",
+          "sku": "CloudFront_S3_Dev",
+          "monthly_cost_usd": "2.50",
+          "description": "Private S3 bucket with Origin Access Control (OAC) fronted by CloudFront and ACM TLS."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "AWS Secrets Manager & IAM OIDC",
+          "sku": "SecretsManager_3Secrets_OIDC",
+          "monthly_cost_usd": "1.80",
+          "description": "Secrets Manager runtime injection with IAM Task Roles and GitHub Actions OIDC provider."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Amazon CloudWatch",
+          "sku": "CloudWatch_Basic_5GB",
+          "monthly_cost_usd": "5.00",
+          "description": "CloudWatch structured application/RDS logs (5 GB/mo) and billing/CPU alarms."
+        }
+      ],
+      "total_monthly_cost_usd": "45.00",
+      "rationale": [
+        "Avoids $32+/mo NAT Gateway and $18+/mo ALB baseline fees by pairing App Runner with security-group-locked subnets.",
+        "S3 frontend bucket stays private via CloudFront Origin Access Control even in public_rapid mode.",
+        "Uses IAM OIDC federation and Secrets Manager so zero AWS access keys exist in repo or tfvars."
+      ]
+    },
+    {
+      "profile_id": "aws-three-tier-web-public_rapid-balanced",
+      "workload": "three-tier-web",
+      "cloud": "aws",
+      "posture": "public_rapid",
+      "availability": "balanced",
+      "default_region": "us-east-1",
+      "stack_path": "blueprints/three-tier-web/stacks/aws/public_rapid",
+      "summary": "Balanced AWS stack with 2 ECS Fargate tasks behind ALB, Graviton RDS t4g.small, and CloudFront CDN.",
+      "high_availability": false,
+      "min_replicas": 2,
+      "max_replicas": 6,
+      "backup_retention_days": 14,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Amazon VPC + ALB + Single NAT Gateway",
+          "sku": "VPC_ALB_SingleNAT",
+          "monthly_cost_usd": "52.50",
+          "description": "Public/private VPC subnets with Application Load Balancer and Single-AZ NAT Gateway."
+        },
+        {
+          "category": "compute",
+          "service": "Amazon ECS Fargate",
+          "sku": "ECS_Fargate_2x_0v5_1GB",
+          "monthly_cost_usd": "29.80",
+          "description": "2 Graviton ECS Fargate tasks (0.5 vCPU, 1 GB RAM each) across two subnets."
+        },
+        {
+          "category": "database",
+          "service": "Amazon RDS for PostgreSQL",
+          "sku": "RDS_Postgres_t4g_small",
+          "monthly_cost_usd": "34.40",
+          "description": "Single-AZ db.t4g.small PostgreSQL 16 with 50 GB gp3 SSD and 14-day automated backups."
+        },
+        {
+          "category": "frontend",
+          "service": "Amazon CloudFront & S3",
+          "sku": "CloudFront_S3_Standard",
+          "monthly_cost_usd": "8.50",
+          "description": "CloudFront CDN with S3 OAC static assets and ACM TLS 1.3 termination."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "AWS Secrets Manager & IAM OIDC",
+          "sku": "SecretsManager_5Secrets_OIDC",
+          "monthly_cost_usd": "2.80",
+          "description": "ECS execution role secret injection + IAM OIDC CI/CD role."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Amazon CloudWatch & X-Ray",
+          "sku": "CloudWatch_Insights_10GB",
+          "monthly_cost_usd": "14.00",
+          "description": "ECS Container Insights, AWS X-Ray traces, and 10 GB/mo log retention."
+        }
+      ],
+      "total_monthly_cost_usd": "142.00",
+      "rationale": [
+        "Moves ECS tasks and RDS into private subnets behind an ALB while keeping NAT Gateway to a single AZ for cost control.",
+        "Dual Fargate tasks provide rolling-deploy continuity under $150/mo.",
+        "Omits AWS WAFv2, KMS CMK, and VPC Interface Endpoints per public_rapid selection."
+      ]
+    },
+    {
+      "profile_id": "aws-three-tier-web-public_rapid-prod_ha",
+      "workload": "three-tier-web",
+      "cloud": "aws",
+      "posture": "public_rapid",
+      "availability": "prod_ha",
+      "default_region": "us-east-1",
+      "stack_path": "blueprints/three-tier-web/stacks/aws/public_rapid",
+      "summary": "Multi-AZ AWS production stack with dual NAT Gateways, 3 Fargate tasks, and Multi-AZ RDS PostgreSQL.",
+      "high_availability": true,
+      "min_replicas": 3,
+      "max_replicas": 12,
+      "backup_retention_days": 30,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Amazon Multi-AZ VPC + ALB + Dual NAT",
+          "sku": "VPC_MultiAZ_ALB_2NAT",
+          "monthly_cost_usd": "89.00",
+          "description": "Multi-AZ VPC with Application Load Balancer and independent NAT Gateways in 2 AZs."
+        },
+        {
+          "category": "compute",
+          "service": "Amazon ECS Fargate",
+          "sku": "ECS_Fargate_3x_1vCPU_2GB",
+          "monthly_cost_usd": "89.40",
+          "description": "3 Graviton ECS Fargate tasks (1.0 vCPU, 2 GB RAM) spread across 3 Availability Zones."
+        },
+        {
+          "category": "database",
+          "service": "Amazon RDS for PostgreSQL",
+          "sku": "RDS_Postgres_t4g_medium_MultiAZ",
+          "monthly_cost_usd": "126.60",
+          "description": "Multi-AZ db.t4g.medium PostgreSQL 16 with synchronous standby, 100 GB gp3, and 30-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Amazon CloudFront & S3",
+          "sku": "CloudFront_S3_HA",
+          "monthly_cost_usd": "18.00",
+          "description": "CloudFront global edge distribution with S3 cross-region replication origin failover."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "AWS Secrets Manager & IAM OIDC",
+          "sku": "SecretsManager_Rotation_OIDC",
+          "monthly_cost_usd": "5.00",
+          "description": "Secrets Manager with automated Lambda secret rotation and IAM OIDC federation."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Amazon CloudWatch & GuardDuty Basic",
+          "sku": "CloudWatch_Prod_25GB",
+          "monthly_cost_usd": "32.00",
+          "description": "Container Insights, RDS Performance Insights, composite alarms, and 25 GB/mo logs."
+        }
+      ],
+      "total_monthly_cost_usd": "360.00",
+      "rationale": [
+        "Eliminates single-AZ failure domains across NAT Gateways, ECS Fargate tasks, and Multi-AZ RDS.",
+        "Uses AWS-managed encryption keys and public ALB edge without WAF/PrivateLink cost overhead.",
+        "Select enterprise_hardened if compliance requires PrivateLink VPC Endpoints, KMS CMKs, and WAFv2."
+      ]
+    },
+    {
+      "profile_id": "aws-three-tier-web-enterprise_hardened-dev_lean",
+      "workload": "three-tier-web",
+      "cloud": "aws",
+      "posture": "enterprise_hardened",
+      "availability": "dev_lean",
+      "default_region": "us-east-1",
+      "stack_path": "blueprints/three-tier-web/stacks/aws/enterprise_hardened",
+      "summary": "Hardened private AWS VPC with PrivateLink Endpoints, CloudFront VPC Origin + WAFv2, KMS CMK, and private Fargate.",
+      "high_availability": false,
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "backup_retention_days": 14,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Amazon Private VPC + PrivateLink + Internal ALB",
+          "sku": "VPC_PrivateLink_4VPCE_1NAT",
+          "monthly_cost_usd": "78.20",
+          "description": "Isolated private subnets, 4 VPC Interface Endpoints (ECR, Secrets, KMS, Logs), Internal ALB, and 1 NAT."
+        },
+        {
+          "category": "compute",
+          "service": "Amazon ECS Fargate (Private)",
+          "sku": "ECS_Fargate_Private_0v5_1GB",
+          "monthly_cost_usd": "18.90",
+          "description": "Private Fargate task (0.5 vCPU, 1 GB RAM) with read-only root filesystem and zero public IP."
+        },
+        {
+          "category": "database",
+          "service": "Amazon RDS for PostgreSQL",
+          "sku": "RDS_Postgres_t4g_small_KMS",
+          "monthly_cost_usd": "36.40",
+          "description": "Isolated subnet db.t4g.small PostgreSQL encrypted with KMS CMK and IAM Database Authentication."
+        },
+        {
+          "category": "frontend",
+          "service": "Amazon CloudFront VPC Origin & Private S3",
+          "sku": "CloudFront_VPCOrigin_OAC",
+          "monthly_cost_usd": "12.00",
+          "description": "CloudFront connecting privately to Internal ALB via VPC Origin plus KMS-encrypted S3 OAC bucket."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "AWS KMS CMK + Secrets Manager + IAM OIDC",
+          "sku": "KMS_CMK_SecretsManager_OIDC",
+          "monthly_cost_usd": "11.50",
+          "description": "Customer-Managed KMS Key with annual rotation, Secrets Manager CMK encryption, and IAM OIDC."
+        },
+        {
+          "category": "waf_observability",
+          "service": "AWS WAFv2 + Encrypted CloudWatch",
+          "sku": "WAFv2_Managed_CloudWatch",
+          "monthly_cost_usd": "29.00",
+          "description": "AWS WAFv2 WebACL (Common Rule Set + IP Reputation) on CloudFront plus VPC Flow & CloudWatch logs."
+        }
+      ],
+      "total_monthly_cost_usd": "186.00",
+      "rationale": [
+        "Routes all ingress through CloudFront + WAFv2 into an Internal ALB via VPC Origin—zero public load balancers.",
+        "Keeps AWS control-plane calls (Secrets Manager, KMS, ECR, Logs) off the public internet via VPC Interface Endpoints.",
+        "Sizes compute and RDS at Single-AZ dev minimums while refusing to compromise any enterprise_hardened control."
+      ]
+    },
+    {
+      "profile_id": "aws-three-tier-web-enterprise_hardened-balanced",
+      "workload": "three-tier-web",
+      "cloud": "aws",
+      "posture": "enterprise_hardened",
+      "availability": "balanced",
+      "default_region": "us-east-1",
+      "stack_path": "blueprints/three-tier-web/stacks/aws/enterprise_hardened",
+      "summary": "Hardened AWS pre-prod/standard stack with Multi-AZ PrivateLink, 2 private Fargate tasks, KMS CMK RDS, and WAFv2.",
+      "high_availability": false,
+      "min_replicas": 2,
+      "max_replicas": 8,
+      "backup_retention_days": 21,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Amazon Private VPC + Multi-AZ PrivateLink + Internal ALB",
+          "sku": "VPC_PrivateLink_MultiAZ_VPCE_1NAT",
+          "monthly_cost_usd": "98.00",
+          "description": "Private Multi-AZ subnets, 4 VPC Interface Endpoints across AZs, Internal ALB, and NAT Gateway."
+        },
+        {
+          "category": "compute",
+          "service": "Amazon ECS Fargate (Private)",
+          "sku": "ECS_Fargate_Private_2x_1vCPU",
+          "monthly_cost_usd": "62.50",
+          "description": "2 private Graviton ECS Fargate tasks (1.0 vCPU, 2 GB RAM) with IAM DB Auth and read-only rootfs."
+        },
+        {
+          "category": "database",
+          "service": "Amazon RDS for PostgreSQL",
+          "sku": "RDS_Postgres_t4g_medium_Private_KMS",
+          "monthly_cost_usd": "76.50",
+          "description": "Isolated db.t4g.medium PostgreSQL with KMS CMK, SSL-enforced connections, and 21-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Amazon CloudFront VPC Origin & Private S3",
+          "sku": "CloudFront_VPCOrigin_Standard",
+          "monthly_cost_usd": "16.00",
+          "description": "CloudFront VPC Origin to Internal ALB and KMS-encrypted S3 OAC static hosting."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "AWS KMS CMK + Secrets Manager + IAM OIDC",
+          "sku": "KMS_CMK_SecretsManager_Balanced",
+          "monthly_cost_usd": "15.00",
+          "description": "Dedicated KMS CMKs for RDS/Logs/Secrets, Secrets Manager auto-rotation, and GitHub OIDC."
+        },
+        {
+          "category": "waf_observability",
+          "service": "AWS WAFv2 + Security Hub + CloudWatch",
+          "sku": "WAFv2_SecurityHub_CloudWatch",
+          "monthly_cost_usd": "44.00",
+          "description": "WAFv2 OWASP + Known Bad Inputs + rate limiting, Security Hub CIS checks, and KMS-encrypted logs."
+        }
+      ],
+      "total_monthly_cost_usd": "312.00",
+      "rationale": [
+        "Delivers full zero-public-subnet compute/data isolation with dual Fargate tasks for zero-downtime deploys.",
+        "Enables AWS Security Hub CIS posture monitoring alongside WAFv2 managed rule groups.",
+        "Defers Multi-AZ synchronous RDS standby and second NAT Gateway until prod_ha is requested."
+      ]
+    },
+    {
+      "profile_id": "aws-three-tier-web-enterprise_hardened-prod_ha",
+      "workload": "three-tier-web",
+      "cloud": "aws",
+      "posture": "enterprise_hardened",
+      "availability": "prod_ha",
+      "default_region": "us-east-1",
+      "stack_path": "blueprints/three-tier-web/stacks/aws/enterprise_hardened",
+      "summary": "Enterprise Multi-AZ AWS enclave with PrivateLink HA, 3 Fargate tasks, Multi-AZ m7g RDS, KMS CMK, and WAFv2.",
+      "high_availability": true,
+      "min_replicas": 3,
+      "max_replicas": 16,
+      "backup_retention_days": 35,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Amazon Multi-AZ Private VPC + PrivateLink + Dual NAT",
+          "sku": "VPC_ZoneHA_PrivateLink_2NAT",
+          "monthly_cost_usd": "156.00",
+          "description": "3-AZ private subnets, Multi-AZ VPC Interface Endpoints, Dual-AZ NAT Gateways, and Internal ALB."
+        },
+        {
+          "category": "compute",
+          "service": "Amazon ECS Fargate (Multi-AZ Private)",
+          "sku": "ECS_Fargate_ZoneHA_3x_1vCPU",
+          "monthly_cost_usd": "94.50",
+          "description": "3 private Graviton ECS Fargate tasks (1.0 vCPU, 2 GB RAM) spread across 3 AZs."
+        },
+        {
+          "category": "database",
+          "service": "Amazon RDS for PostgreSQL",
+          "sku": "RDS_Postgres_m7g_large_MultiAZ_KMS",
+          "monthly_cost_usd": "178.00",
+          "description": "Multi-AZ db.m7g.large PostgreSQL 16 in isolated subnets with KMS CMK, IAM Auth, and 35-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Amazon CloudFront Multi-Origin & Private S3",
+          "sku": "CloudFront_VPCOrigin_HA",
+          "monthly_cost_usd": "22.00",
+          "description": "CloudFront with VPC Origin to Internal ALB and cross-region replicated KMS-encrypted S3 OAC."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "AWS KMS Multi-Region CMK + Secrets Manager + OIDC",
+          "sku": "KMS_MultiRegion_Secrets_OIDC",
+          "monthly_cost_usd": "19.50",
+          "description": "Multi-region KMS CMKs, automated Secrets Manager rotation, IAM DB Auth, and OIDC CI/CD."
+        },
+        {
+          "category": "waf_observability",
+          "service": "AWS WAFv2 + GuardDuty + Security Hub + CloudWatch",
+          "sku": "WAFv2_GuardDuty_CloudWatch_HA",
+          "monthly_cost_usd": "58.00",
+          "description": "WAFv2 Managed OWASP + Bot Control + Rate Limit, GuardDuty runtime monitoring, and 30 GB/mo KMS logs."
+        }
+      ],
+      "total_monthly_cost_usd": "528.00",
+      "rationale": [
+        "Meets SOC2/ISO27001/PCI-ready architecture baselines with zero public backend IPs and Multi-AZ resilience.",
+        "Dual-AZ NAT Gateways and Multi-AZ PrivateLink endpoints prevent single-zone network blackholes.",
+        "IAM Database Authentication + Secrets Manager rotation + GitHub OIDC eliminate static credentials end-to-end."
+      ]
+    },
+    {
+      "profile_id": "gcp-three-tier-web-public_rapid-dev_lean",
+      "workload": "three-tier-web",
+      "cloud": "gcp",
+      "posture": "public_rapid",
+      "availability": "dev_lean",
+      "default_region": "us-central1",
+      "stack_path": "blueprints/three-tier-web/stacks/gcp/public_rapid",
+      "summary": "Low-burn GCP developer stack using scale-to-zero Cloud Run v2, zonal Cloud SQL micro, Cloud CDN, and WIF.",
+      "high_availability": false,
+      "min_replicas": 0,
+      "max_replicas": 3,
+      "backup_retention_days": 7,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Google Cloud VPC",
+          "sku": "VPC_DirectEgress_Public",
+          "monthly_cost_usd": "0.00",
+          "description": "VPC with Direct VPC Egress (eliminates Serverless VPC Access connector VMs) and firewall rules."
+        },
+        {
+          "category": "compute",
+          "service": "Google Cloud Run v2",
+          "sku": "CloudRun_Gen2_ScaleZero",
+          "monthly_cost_usd": "14.00",
+          "description": "Request-billed Cloud Run service (1 vCPU, 512 MiB RAM, min 0 instances) with Cloud SQL Auth Proxy."
+        },
+        {
+          "category": "database",
+          "service": "Google Cloud SQL for PostgreSQL",
+          "sku": "CloudSQL_Postgres_f1_micro",
+          "monthly_cost_usd": "13.50",
+          "description": "Shared-core zonal Cloud SQL PostgreSQL 16 with 20 GB SSD and 7-day automated backups."
+        },
+        {
+          "category": "frontend",
+          "service": "Google Cloud Storage & Cloud CDN",
+          "sku": "GCS_CloudCDN_Dev",
+          "monthly_cost_usd": "4.00",
+          "description": "Cloud Storage static frontend fronted by Cloud CDN with Google-managed SSL certificate."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Secret Manager & Workload Identity Federation",
+          "sku": "SecretManager_WIF_Basic",
+          "monthly_cost_usd": "1.20",
+          "description": "Secret Manager volume/env mounts with dedicated Service Account and GitHub OIDC WIF pool."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Google Cloud Operations Suite",
+          "sku": "CloudOps_Basic",
+          "monthly_cost_usd": "5.30",
+          "description": "Cloud Logging, Error Reporting, and uptime alerting on managed HTTPS endpoints."
+        }
+      ],
+      "total_monthly_cost_usd": "38.00",
+      "rationale": [
+        "Lowest monthly burn across all three clouds by leveraging Cloud Run request billing and Direct VPC Egress.",
+        "Workload Identity Federation (WIF) and IAM DB Authentication avoid service account JSON keys completely.",
+        "Trades dedicated Global Load Balancer + Cloud Armor WAF for fast, low-cost dev iteration."
+      ]
+    },
+    {
+      "profile_id": "gcp-three-tier-web-public_rapid-balanced",
+      "workload": "three-tier-web",
+      "cloud": "gcp",
+      "posture": "public_rapid",
+      "availability": "balanced",
+      "default_region": "us-central1",
+      "stack_path": "blueprints/three-tier-web/stacks/gcp/public_rapid",
+      "summary": "Balanced GCP stack with Global External ALB, warm Cloud Run v2, dedicated-vCPU Cloud SQL, and Cloud CDN.",
+      "high_availability": false,
+      "min_replicas": 1,
+      "max_replicas": 6,
+      "backup_retention_days": 14,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Google Cloud VPC + Global External ALB",
+          "sku": "VPC_Global_ALB",
+          "monthly_cost_usd": "18.50",
+          "description": "Global External Application Load Balancer routing to Serverless NEGs with Direct VPC Egress."
+        },
+        {
+          "category": "compute",
+          "service": "Google Cloud Run v2",
+          "sku": "CloudRun_Gen2_Min1_1vCPU_2Gi",
+          "monthly_cost_usd": "42.00",
+          "description": "Always-warm Cloud Run v2 API (min 1 instance, 1 vCPU, 2 GiB RAM) for sub-50ms p95 latency."
+        },
+        {
+          "category": "database",
+          "service": "Google Cloud SQL for PostgreSQL",
+          "sku": "CloudSQL_Postgres_1vCPU_3_75GB",
+          "monthly_cost_usd": "52.50",
+          "description": "Dedicated 1 vCPU / 3.75 GiB zonal PostgreSQL 16 with 50 GB SSD and 14-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Google Cloud CDN & Cloud Storage",
+          "sku": "GCS_CloudCDN_Standard",
+          "monthly_cost_usd": "9.50",
+          "description": "Anycast Cloud CDN backend bucket with managed TLS 1.3 and HTTP/3."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Secret Manager & Workload Identity Federation",
+          "sku": "SecretManager_WIF_Standard",
+          "monthly_cost_usd": "2.50",
+          "description": "Least-privilege per-tier Service Accounts, Secret Manager, and GitHub OIDC WIF."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Google Cloud Logging & Cloud Trace",
+          "sku": "CloudOps_Standard_15GB",
+          "monthly_cost_usd": "14.00",
+          "description": "Cloud Trace APM, structured logs (15 GiB/mo), and latency SLO burn-rate alerts."
+        }
+      ],
+      "total_monthly_cost_usd": "139.00",
+      "rationale": [
+        "Unifies static frontend and Cloud Run API behind a single Global Anycast ALB domain.",
+        "Upgrades Cloud SQL to dedicated vCPU memory while staying under $150/mo.",
+        "Uses Google-managed encryption and public posture defaults; choose enterprise_hardened for PSC, CMEK, and Cloud Armor."
+      ]
+    },
+    {
+      "profile_id": "gcp-three-tier-web-public_rapid-prod_ha",
+      "workload": "three-tier-web",
+      "cloud": "gcp",
+      "posture": "public_rapid",
+      "availability": "prod_ha",
+      "default_region": "us-central1",
+      "stack_path": "blueprints/three-tier-web/stacks/gcp/public_rapid",
+      "summary": "Regional-HA GCP stack with Multi-Zone Cloud Run v2, Regional HA Cloud SQL PostgreSQL, and Global Cloud CDN.",
+      "high_availability": true,
+      "min_replicas": 2,
+      "max_replicas": 12,
+      "backup_retention_days": 30,
+      "security_controls": {
+        "enable_private_endpoints": false,
+        "enable_waf": false,
+        "enable_kms_cmk": false,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Google Cloud VPC + Global ALB + Cloud NAT",
+          "sku": "VPC_Global_ALB_CloudNAT",
+          "monthly_cost_usd": "34.00",
+          "description": "Global External ALB with Serverless NEGs and deterministic outbound egress via Cloud NAT."
+        },
+        {
+          "category": "compute",
+          "service": "Google Cloud Run v2",
+          "sku": "CloudRun_Gen2_Min2_2vCPU_4Gi",
+          "monthly_cost_usd": "108.00",
+          "description": "Regional multi-zone Cloud Run v2 (min 2 warm instances, 2 vCPU, 4 GiB RAM)."
+        },
+        {
+          "category": "database",
+          "service": "Google Cloud SQL for PostgreSQL",
+          "sku": "CloudSQL_Postgres_2vCPU_RegionalHA",
+          "monthly_cost_usd": "178.00",
+          "description": "Regional HA (synchronous dual-zone) 2 vCPU / 7.5 GiB PostgreSQL 16 with 100 GB SSD and 30-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Google Cloud CDN & Multi-Region GCS",
+          "sku": "GCS_CloudCDN_MultiRegion",
+          "monthly_cost_usd": "19.00",
+          "description": "Multi-region US Cloud Storage bucket fronted by Global Anycast Cloud CDN."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Secret Manager & Workload Identity Federation",
+          "sku": "SecretManager_WIF_HA",
+          "monthly_cost_usd": "4.50",
+          "description": "Automatically replicated Secret Manager secrets + IAM DB Auth + GitHub OIDC WIF."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Google Cloud Operations Suite",
+          "sku": "CloudOps_Prod_30GB",
+          "monthly_cost_usd": "28.50",
+          "description": "Global uptime checks, Cloud Trace, CloudSQL Query Insights, and 30 GiB/mo logs."
+        }
+      ],
+      "total_monthly_cost_usd": "372.00",
+      "rationale": [
+        "Provides automatic zone-failover via Regional HA Cloud SQL and multi-zone Cloud Run scheduling.",
+        "Multi-region GCS + Anycast Cloud CDN keeps static frontend resilient against regional disruptions.",
+        "Upgrade to enterprise_hardened when Private Service Connect, Cloud Armor WAF, and Cloud KMS CMEK are required."
+      ]
+    },
+    {
+      "profile_id": "gcp-three-tier-web-enterprise_hardened-dev_lean",
+      "workload": "three-tier-web",
+      "cloud": "gcp",
+      "posture": "enterprise_hardened",
+      "availability": "dev_lean",
+      "default_region": "us-central1",
+      "stack_path": "blueprints/three-tier-web/stacks/gcp/enterprise_hardened",
+      "summary": "Zero-public-IP GCP enclave with Private Service Connect, Internal-LB Cloud Run, Cloud Armor WAF, and CMEK.",
+      "high_availability": false,
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "backup_retention_days": 14,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Private VPC + Private Service Connect + Cloud NAT + ALB",
+          "sku": "VPC_PSC_CloudNAT_ALB",
+          "monthly_cost_usd": "54.00",
+          "description": "Private Google Access, Private Service Connect (PSC) to Cloud SQL/APIs, Cloud NAT, and Global ALB."
+        },
+        {
+          "category": "compute",
+          "service": "Google Cloud Run v2 (Internal LB Ingress)",
+          "sku": "CloudRun_InternalLB_1vCPU_1Gi",
+          "monthly_cost_usd": "34.50",
+          "description": "Cloud Run restricted to INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER (1 warm instance, 1 vCPU, 1 GiB, CMEK)."
+        },
+        {
+          "category": "database",
+          "service": "Google Cloud SQL for PostgreSQL",
+          "sku": "CloudSQL_Postgres_1vCPU_Private_CMEK",
+          "monthly_cost_usd": "56.00",
+          "description": "Private-IP-only (PSC) 1 vCPU PostgreSQL 16 with Cloud KMS CMEK encryption and IAM DB Authentication."
+        },
+        {
+          "category": "frontend",
+          "service": "Cloud CDN + Origin-Restricted Private GCS",
+          "sku": "CloudCDN_PrivateGCS_Dev",
+          "monthly_cost_usd": "10.50",
+          "description": "Private CMEK-encrypted GCS bucket accessible exclusively via Global ALB + Cloud CDN signed origin."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Cloud KMS CMEK + Secret Manager + WIF",
+          "sku": "CloudKMS_CMEK_SecretManager_WIF",
+          "monthly_cost_usd": "8.50",
+          "description": "Customer-Managed Encryption Keys (CMEK) across SQL/Run/GCS/Secrets plus Workload Identity Federation."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Google Cloud Armor WAF & Audit Logs",
+          "sku": "CloudArmor_OWASP_AuditLogs",
+          "monthly_cost_usd": "32.50",
+          "description": "Cloud Armor preconfigured OWASP Top 10 WAF rules on Global ALB plus Data Access Cloud Audit Logs."
+        }
+      ],
+      "total_monthly_cost_usd": "196.00",
+      "rationale": [
+        "Blocks direct run.app URL invocation; traffic must traverse Global ALB + Cloud Armor WAF.",
+        "Cloud SQL exposes zero public IP and connects exclusively over Private Service Connect with CMEK.",
+        "Minimizes instance sizes for dev budgets while keeping every enterprise_hardened control intact."
+      ]
+    },
+    {
+      "profile_id": "gcp-three-tier-web-enterprise_hardened-balanced",
+      "workload": "three-tier-web",
+      "cloud": "gcp",
+      "posture": "enterprise_hardened",
+      "availability": "balanced",
+      "default_region": "us-central1",
+      "stack_path": "blueprints/three-tier-web/stacks/gcp/enterprise_hardened",
+      "summary": "Hardened GCP staging/production stack with PSC isolation, 2 Cloud Run instances, 2-vCPU CMEK Cloud SQL, and Cloud Armor.",
+      "high_availability": false,
+      "min_replicas": 2,
+      "max_replicas": 8,
+      "backup_retention_days": 21,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Private VPC + Private Service Connect + Cloud NAT + ALB",
+          "sku": "VPC_PSC_CloudNAT_ALB_Balanced",
+          "monthly_cost_usd": "66.00",
+          "description": "VPC Service Controls-ready private network, PSC endpoints, Cloud NAT, and Global ALB."
+        },
+        {
+          "category": "compute",
+          "service": "Google Cloud Run v2 (Internal LB Ingress)",
+          "sku": "CloudRun_InternalLB_2x_1vCPU_2Gi",
+          "monthly_cost_usd": "78.00",
+          "description": "2 warm Cloud Run v2 instances (1 vCPU, 2 GiB RAM) locked to LB ingress and CMEK image policy."
+        },
+        {
+          "category": "database",
+          "service": "Google Cloud SQL for PostgreSQL",
+          "sku": "CloudSQL_Postgres_2vCPU_Private_CMEK",
+          "monthly_cost_usd": "104.00",
+          "description": "Zonal 2 vCPU / 7.5 GiB Private-IP PostgreSQL 16 with CMEK, SSL enforcement, and 21-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Cloud CDN + Private CMEK GCS",
+          "sku": "CloudCDN_PrivateGCS_Balanced",
+          "monthly_cost_usd": "14.00",
+          "description": "Global Cloud CDN with private CMEK-encrypted GCS origin and TLS 1.3 policy."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Cloud KMS CMEK + Secret Manager + WIF",
+          "sku": "CloudKMS_CMEK_SecretManager_Balanced",
+          "monthly_cost_usd": "11.50",
+          "description": "90-day rotating Cloud KMS CMEKs, Secret Manager CMEK, IAM DB Auth, and GitHub OIDC WIF."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Cloud Armor WAF + Cloud Audit & Ops",
+          "sku": "CloudArmor_Adaptive_CloudOps",
+          "monthly_cost_usd": "46.50",
+          "description": "Cloud Armor OWASP + rate-based ban rules, VPC Flow Logs, and Cloud Audit Logs."
+        }
+      ],
+      "total_monthly_cost_usd": "320.00",
+      "rationale": [
+        "Enforces full Private Service Connect, Cloud Armor WAF, and CMEK encryption for steady-state workloads.",
+        "Scales Cloud SQL to 2 dedicated vCPUs and keeps 2 warm Cloud Run instances without paying Regional-HA DB overhead.",
+        "Zero service account keys: GitHub deploys via WIF and Cloud Run connects to PostgreSQL via IAM DB Auth."
+      ]
+    },
+    {
+      "profile_id": "gcp-three-tier-web-enterprise_hardened-prod_ha",
+      "workload": "three-tier-web",
+      "cloud": "gcp",
+      "posture": "enterprise_hardened",
+      "availability": "prod_ha",
+      "default_region": "us-central1",
+      "stack_path": "blueprints/three-tier-web/stacks/gcp/enterprise_hardened",
+      "summary": "Enterprise Regional-HA GCP enclave with PSC HA, 3 Cloud Run instances, Regional-HA CMEK Cloud SQL, HSM KMS, and Cloud Armor.",
+      "high_availability": true,
+      "min_replicas": 3,
+      "max_replicas": 16,
+      "backup_retention_days": 35,
+      "security_controls": {
+        "enable_private_endpoints": true,
+        "enable_waf": true,
+        "enable_kms_cmk": true,
+        "secretless_oidc": true,
+        "tls_enforced": true
+      },
+      "components": [
+        {
+          "category": "networking",
+          "service": "Multi-Zone Private VPC + PSC HA + HA Cloud NAT + ALB",
+          "sku": "VPC_PSC_HA_CloudNAT_ALB",
+          "monthly_cost_usd": "82.00",
+          "description": "Multi-zone private subnets, redundant PSC endpoints, HA Cloud NAT IPs, and Global ALB."
+        },
+        {
+          "category": "compute",
+          "service": "Google Cloud Run v2 (Multi-Zone Internal LB)",
+          "sku": "CloudRun_InternalLB_3x_2vCPU_4Gi",
+          "monthly_cost_usd": "148.00",
+          "description": "3 warm Cloud Run v2 instances (2 vCPU, 4 GiB RAM) restricted to LB ingress with Binary Authorization/CMEK."
+        },
+        {
+          "category": "database",
+          "service": "Google Cloud SQL for PostgreSQL",
+          "sku": "CloudSQL_Postgres_2vCPU_RegionalHA_Private_CMEK",
+          "monthly_cost_usd": "188.00",
+          "description": "Regional-HA dual-zone 2 vCPU PostgreSQL 16 over Private Service Connect with HSM CMEK and 35-day PITR."
+        },
+        {
+          "category": "frontend",
+          "service": "Global Cloud CDN + Multi-Region Private CMEK GCS",
+          "sku": "CloudCDN_MultiRegion_PrivateGCS",
+          "monthly_cost_usd": "21.00",
+          "description": "Multi-region private GCS bucket encrypted with multi-region CMEK behind Cloud CDN."
+        },
+        {
+          "category": "secrets_oidc",
+          "service": "Cloud HSM KMS + Multi-Region Secret Manager + WIF",
+          "sku": "CloudKMS_HSM_SecretManager_WIF_HA",
+          "monthly_cost_usd": "15.50",
+          "description": "FIPS 140-2 Level 3 Cloud HSM CMEKs, multi-region Secret Manager, IAM DB Auth, and WIF."
+        },
+        {
+          "category": "waf_observability",
+          "service": "Cloud Armor Managed WAF + SCC + Audit Logs",
+          "sku": "CloudArmor_Managed_SCC_AuditLogs",
+          "monthly_cost_usd": "58.50",
+          "description": "Cloud Armor OWASP + DDoS adaptive protection, Security Command Center findings, and immutable audit logs."
+        }
+      ],
+      "total_monthly_cost_usd": "513.00",
+      "rationale": [
+        "Combines synchronous Regional-HA PostgreSQL and multi-zone Cloud Run with strict PSC + Cloud Armor perimeter.",
+        "Protects encryption keys in FIPS 140-2 Level 3 Cloud HSM with automated rotation.",
+        "Maintains strict zero-trust identity from CI/CD (Workload Identity Federation) through database access (IAM Auth)."
+      ]
+    }
+  ]
+}
