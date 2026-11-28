@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "terrakit"
+name = "terrakit-iac"
 version = "0.1.0"
 description = "Constraint-Driven Multi-Cloud IaC Planner & Portable AI Agent Skill"
 readme = "README.md"
@@ -13,6 +13,19 @@ authors = [
     { name = "Harshil Kumar" },
 ]
 keywords = ["terraform", "opentofu", "terragrunt", "iac", "finops", "cloud-security", "ai-agent-skill"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
 dependencies = [
     "pydantic>=2.7.0,<3.0.0",
     "rich>=13.7.0,<15.0.0",
@@ -20,7 +33,9 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/Harshil-kumar-4/terrakit"
 Repository = "https://github.com/Harshil-kumar-4/terrakit"
+Issues = "https://github.com/Harshil-kumar-4/terrakit/issues"
 
 [project.scripts]
 terrakit = "terrakit.cli:app"

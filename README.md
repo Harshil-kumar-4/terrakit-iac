@@ -52,16 +52,29 @@ flowchart TD
 
 ## 30-Second Quickstart
 
-### 1. Install
+### 1. Install Globally as a CLI Tool (`terrakit`)
+
+**Ubuntu / Linux / macOS:**
 ```bash
-git clone https://github.com/Harshil-kumar-4/terrakit.git
-cd terrakit
-uv sync
+# From PyPI (once published)
+uv tool install terrakit-iac
+# Or directly from GitHub right now
+uv tool install git+https://github.com/Harshil-kumar-4/terrakit.git
 ```
+
+**Windows (PowerShell):**
+```powershell
+# From PyPI (once published)
+uv tool install terrakit-iac --link-mode copy
+# Or directly from GitHub right now
+uv tool install git+https://github.com/Harshil-kumar-4/terrakit.git --link-mode copy
+```
+
+*(For local contributor setup: `git clone https://github.com/Harshil-kumar-4/terrakit.git && cd terrakit && uv sync`)*
 
 ### 2. Guided Interactive Session (Arrow-Key Navigation)
 ```bash
-uv run terrakit interactive
+terrakit interactive
 ```
 Use `↑`/`↓` and `Enter` to choose cloud, posture, and availability, enter a monthly USD ceiling, navigate live trade-offs if vetoed, and write `plans/terraform.tfvars.json` + `plans/DECISION_REPORT.md`.
 
