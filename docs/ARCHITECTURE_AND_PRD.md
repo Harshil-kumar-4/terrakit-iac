@@ -79,13 +79,14 @@ terrakit/
 ├── src/
 │   └── terrakit/
 │       ├── __init__.py
-│       ├── cli.py                    # Typer CLI: interactive, plan, explain, catalog, init-skill
+│       ├── cli.py                    # Typer CLI: interactive, plan, explain, catalog, validate, init-skill
 │       ├── models.py                 # Pydantic models for Intent, Profile, PlanResult, Veto
 │       ├── catalog.py                # Loader & schema validator for versioned cloud catalogs
 │       ├── planner.py                # Deterministic Decimal constraint solver
 │       ├── prompts.py                # Coding-agent style arrow-key interactive selector
 │       ├── renderer.py               # Emits terraform.tfvars.json + DECISION_REPORT.md
-│       └── ui.py                     # Calm FinOps-story themed Rich terminal renderer
+│       ├── ui.py                     # Calm FinOps-story themed Rich terminal renderer
+│       └── validator.py              # Stack structure, tfvars contract, OpenTofu/Terraform & Checkov validator
 ├── catalog/
 │   └── hosting_profiles_v1.json      # Versioned Azure, AWS, GCP service tiers & pricing
 ├── blueprints/
@@ -118,9 +119,9 @@ terrakit/
 - `terrakit` (no subcommand)
   - Displays a calm, low-glare Control Plane landing screen styled after the FinOps-story jewel-tone palette (`--theme dark|light`) with quick command navigation.
 - `terrakit interactive`
-  - Coding-agent style guided session using arrow-key option selection (no typing enum names, no parenthesized inline sample defaults) and automatic artifact export into the default `out/` directory.
+  - Coding-agent style guided session using arrow-key option selection (no typing enum names, no parenthesized inline sample defaults) and automatic artifact export into the default `plans/` directory.
 - `terrakit plan --cloud azure --posture enterprise_hardened --budget 550 --availability prod_ha`
-  - Evaluates constraints, prints a calm FinOps-themed verdict summary (or raw `--json`), and writes byte-deterministic `terraform.tfvars.json` + `DECISION_REPORT.md` to the default `out/` folder (overridable with `--out`), or exits `2` with a Constraint Veto breakdown + closest valid trade-offs and zero emitted `.tfvars`.
+  - Evaluates constraints, prints a calm FinOps-themed verdict summary (or raw `--json`), and writes byte-deterministic `terraform.tfvars.json` + `DECISION_REPORT.md` to the default `plans/` folder (overridable with `--out`), or exits `2` with a Constraint Veto breakdown + closest valid trade-offs and zero emitted `.tfvars`.
 - `terrakit explain --cloud aws --posture public_rapid --budget 150`
   - Dry-run architectural rationale and cost/posture evaluation without writing files.
 - `terrakit catalog [--cloud ...] [--posture ...] [--budget ...]`

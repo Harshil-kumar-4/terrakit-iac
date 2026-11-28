@@ -19,24 +19,24 @@
 ## Iteration 2 — CLI UX & Artifact Generation (Day 2)
 **Objective:** Make `terrakit` feel like a polished platform engineering tool developers enjoy running.
 
-- [x] Implement `cli.py` (`terrakit interactive`, `terrakit plan`, `terrakit explain`, `terrakit catalog`, `terrakit init-skill`) with coding-agent style arrow-key selection, zero inline sample defaults, and default `out/` artifact output.
+- [x] Implement `cli.py` (`terrakit interactive`, `terrakit plan`, `terrakit explain`, `terrakit catalog`, `terrakit init-skill`) with coding-agent style arrow-key selection, zero inline sample defaults, and default `plans/` artifact output.
 - [x] Implement `renderer.py` to emit:
   - Byte-deterministic `terraform.tfvars.json`
   - Human-readable `DECISION_REPORT.md` (chosen SKUs, estimated monthly cost breakdown, enabled security guardrails, and rationale).
 - [x] Add calm, low-glare FinOps-story themed Rich dashboards (`ui.py`, `--theme dark|light`) for `FEASIBLE` plans, `CONSTRAINT VETO` outputs, and catalog exploration.
 - [x] Add `tests/test_renderer.py` and `tests/test_cli.py` verifying exit codes (`0` feasible, `2` vetoed), fail-closed file safety, interactive flows, and generated JSON/Markdown schemas.
 
-**Exit Gate 2:** Running `terrakit plan --cloud azure --posture enterprise_hardened --budget 150` prints a clean veto summary with exit code `2` and emits no `.tfvars`; bumping `--budget 550` writes valid `terraform.tfvars.json` and `DECISION_REPORT.md` into `out/` with exit code `0`. *(Verified: 109 passed, ruff & strict mypy green.)*
+**Exit Gate 2:** Running `terrakit plan --cloud azure --posture enterprise_hardened --budget 150` prints a clean veto summary with exit code `2` and emits no `.tfvars`; bumping `--budget 550` writes valid `terraform.tfvars.json` and `DECISION_REPORT.md` into `plans/` with exit code `0`. *(Verified: 109 passed, ruff & strict mypy green.)*
 
 ---
 
 ## Iteration 3 — DRY Multi-Cloud Blueprints & Validation (Day 3–4)
 **Objective:** Wire real, clean OpenTofu/Terraform modules that consume Terrakit's emitted `terraform.tfvars.json`.
 
-- [ ] Create clean, minimal `blueprints/three-tier-web/` modules for **Azure**, **AWS**, and **GCP** (Networking, Compute, Database, Frontend, OIDC/Secrets) with posture flags (`enable_private_endpoints`, `enable_waf`, `high_availability`).
-- [ ] Add `terragrunt.hcl` wrappers for `public_rapid` and `enterprise_hardened` stacks.
-- [ ] Implement `terrakit validate` to run `tofu validate` / `terraform validate` (and optional `checkov` scan).
-- [ ] Verify every stack passes `terraform init -backend=false && terraform validate` locally without needing live cloud credentials.
+- [x] Create clean, minimal `blueprints/three-tier-web/` modules for **Azure**, **AWS**, and **GCP** (Networking, Compute, Database, Frontend, OIDC/Secrets, WAF/Observability) with posture flags (`enable_private_endpoints`, `enable_waf`, `enable_kms_cmk`, `high_availability`, `secretless_oidc`, `tls_enforced`).
+- [x] Add DRY `root.hcl` and `terragrunt.hcl` wrappers for `public_rapid` and `enterprise_hardened` stacks consuming `plans/terraform.tfvars.json`.
+- [x] Implement `validator.py` and `terrakit validate` to verify stack structure, `.tfvars` security contracts, `tofu validate` / `terraform validate`, and optional `checkov` scans.
+- [x] Verify every stack passes `terraform init -backend=false && terraform validate` locally without needing live cloud credentials.
 
 **Exit Gate 3:** All 6 stacks (`{azure,aws,gcp} × {public_rapid,enterprise_hardened}`) pass `terraform validate` / `tofu validate` cleanly against Terrakit-generated `terraform.tfvars.json`.
 
