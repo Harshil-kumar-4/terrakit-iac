@@ -27,10 +27,10 @@ Before generating any HCL or `.tfvars`, collect these 4 inputs (ask concisely if
    ```
 2. Generate deterministic IaC inputs and decision documentation:
    ```bash
-   terrakit plan --cloud <cloud> --posture <posture> --availability <tier> --budget <usd> --out ./out
+   terrakit plan --cloud <cloud> --posture <posture> --availability <tier> --budget <usd>
    ```
 3. Inspect the exit code:
-   - **Exit `0` (`FEASIBLE`)**: Present the chosen SKUs, monthly cost breakdown, and verified security guardrails from `out/DECISION_REPORT.md` and `out/terraform.tfvars.json`.
+   - **Exit `0` (`FEASIBLE`)**: Present the chosen SKUs, monthly cost breakdown, and verified security guardrails from `plans/DECISION_REPORT.md` and `plans/terraform.tfvars.json`.
    - **Exit `2` (`CONSTRAINT VETO`)**: **STOP.** Do not hand-edit `.tfvars` or silently drop Private Endpoints, WAF, or KMS. Report the exact minimum required budget and present Terrakit's trade-off options to the user for explicit approval.
 
 ## Non-Negotiable Safety Rules

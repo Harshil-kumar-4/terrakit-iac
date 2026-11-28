@@ -45,6 +45,7 @@ packages = ["src/terrakit"]
 [tool.hatch.build.targets.wheel.force-include]
 "catalog" = "terrakit/_bundled_catalog"
 "skills" = "terrakit/_bundled_skills"
+"blueprints" = "terrakit/_bundled_blueprints"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

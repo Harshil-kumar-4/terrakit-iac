@@ -31,6 +31,7 @@ from terrakit.models import (
     SecurityPosture,
     VetoResult,
 )
+from terrakit.validator import CheckStatus, StackValidationResult
 
 
 class ThemeMode(StrEnum):
@@ -320,6 +321,10 @@ def render_home_screen(
     cmd_table.add_row(
         "terrakit catalog",
         "Browse all 18 Azure, AWS, and GCP profiles side by side",
+    )
+    cmd_table.add_row(
+        "terrakit validate",
+        "Validate OpenTofu/Terraform blueprint stacks and tfvars contracts",
     )
     cmd_table.add_row(
         "terrakit init-skill",
@@ -799,3 +804,63 @@ def render_init_skill_result(
             (1, 0, 1, 2),
         )
     )
+
+
+def render_validation_results(
+    console: Console,
+    results: tuple[StackValidationResult, ...],
+    *,
+    version: str,
+    theme_mode: ThemeMode = ThemeMode.DARK,
+) -> None:
+    """Render calm FinOps-story validation results across one or more IaC stacks."""
+    palette = get_palette(theme_mode)
+    g = glyphs_for(console)
+    all_passed = all(res.passed for res in results)
+    healthy = sum(1 for r in results if r.passed)
+
+    _print_header(
+        console,
+        palette=palette,
+        version=version,
+        section=f"Blueprint Validation ({healthy}/{len(results)} healthy)",
+    )
+
+    status_line = Text()
+    if all_passed:
+        status_line.append(f"  {g.dot} VALIDATION PASSED", style=f"bold {palette.emerald}")
+    else:
+        status_line.append(f"  {g.dot} VALIDATION FAILED", style=f"bold {palette.crimson}")
+    status_line.append(
+        f"  ({healthy}/{len(results)} stacks healthy)",
+        style=palette.text_muted,
+    )
+    console.print()
+    console.print(status_line)
+
+    table = Table(
+        box=box.SIMPLE,
+        border_style=palette.border,
+        header_style=palette.text_muted,
+        expand=True,
+        padding=(0, 1),
+    )
+    table.add_column("Stack", style=palette.sky, ratio=2)
+    table.add_column("Check", style=palette.text_muted, no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Detail", style=palette.text_secondary, ratio=3)
+
+    for res in results:
+        parts = Path(res.stack_path).parts
+        short_stack = "/".join(parts[-2:]) if len(parts) >= 2 else str(res.stack_path)
+        for idx, chk in enumerate(res.checks):
+            stack_label = short_stack if idx == 0 else ""
+            if chk.status == CheckStatus.PASSED:
+                st_text = Text(f"{g.check} pass", style=palette.emerald)
+            elif chk.status == CheckStatus.SKIPPED:
+                st_text = Text(f"{g.dash} skip", style=palette.amber)
+            else:
+                st_text = Text(f"{g.cross} fail", style=palette.crimson)
+            table.add_row(stack_label, chk.name, st_text, chk.detail)
+
+    console.print(Padding(table, (0, 2, 1, 1)))

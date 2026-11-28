@@ -34,11 +34,13 @@ from terrakit.ui import (
     render_feasible_dashboard,
     render_home_screen,
     render_init_skill_result,
+    render_validation_results,
     render_veto_dashboard,
 )
+from terrakit.validator import discover_all_stacks, validate_stack
 
 CLI_VERSION = "0.1.0"
-DEFAULT_OUT_DIR = Path("out")
+DEFAULT_PLANS_DIR = Path("plans")
 
 app = typer.Typer(
     name="terrakit",
@@ -173,8 +175,8 @@ def plan_command(
     ] = WorkloadType.THREE_TIER_WEB,
     out: Annotated[
         Path,
-        typer.Option("--out", "-o", help="Output directory for generated artifacts."),
-    ] = DEFAULT_OUT_DIR,
+        typer.Option("--out", "-o", help="Output directory for generated plan artifacts."),
+    ] = DEFAULT_PLANS_DIR,
     region: Annotated[
         str | None,
         typer.Option("--region", "-r", help="Optional cloud region override."),
@@ -393,9 +395,9 @@ def interactive_command(
         typer.Option(
             "--out",
             "-o",
-            help="Default output folder for generated artifacts.",
+            help="Default directory for generated plan artifacts.",
         ),
-    ] = DEFAULT_OUT_DIR,
+    ] = DEFAULT_PLANS_DIR,
     theme: Annotated[
         ThemeMode,
         typer.Option("--theme", help="Terminal theme mode (dark or light)."),
@@ -626,3 +628,100 @@ def init_skill_command(
         overwritten=existed,
         theme_mode=theme,
     )
+
+
+@app.command("validate")
+def validate_command(
+    stack: Annotated[
+        Path | None,
+        typer.Option(
+            "--stack",
+            "-s",
+            help="Path to a blueprint stack (omit or pass --all to validate all 6 stacks).",
+        ),
+    ] = None,
+    all_stacks: Annotated[
+        bool,
+        typer.Option(
+            "--all",
+            help="Validate all 6 three-tier-web cloud/posture stacks.",
+        ),
+    ] = False,
+    tfvars: Annotated[
+        Path | None,
+        typer.Option(
+            "--tfvars",
+            help="Optional terraform.tfvars.json to verify against the stack contract.",
+        ),
+    ] = None,
+    checkov: Annotated[
+        bool,
+        typer.Option("--checkov", help="Run optional Checkov policy scan if installed."),
+    ] = False,
+    strict_tools: Annotated[
+        bool,
+        typer.Option(
+            "--strict-tools",
+            help="Fail if neither tofu nor terraform is installed.",
+        ),
+    ] = False,
+    skip_iac_cli: Annotated[
+        bool,
+        typer.Option(
+            "--skip-iac-cli",
+            help="Run only structural & tfvars contract checks without invoking tofu/terraform.",
+        ),
+    ] = False,
+    reinit: Annotated[
+        bool,
+        typer.Option("--reinit", help="Force tofu/terraform init -backend=false before validate."),
+    ] = False,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON validation output."),
+    ] = False,
+    theme: Annotated[
+        ThemeMode,
+        typer.Option("--theme", help="Terminal theme mode (dark or light)."),
+    ] = ThemeMode.DARK,
+) -> None:
+    """Validate OpenTofu/Terraform blueprint stacks and tfvars security contracts."""
+    if stack is not None and not all_stacks:
+        targets: tuple[Path, ...] = (stack,)
+    else:
+        targets = discover_all_stacks()
+
+    if tfvars is not None and len(targets) > 1:
+        err_console = create_console(theme, stderr=True)
+        err_console.print(
+            "[crimson]Specify --stack when passing an explicit --tfvars file.[/]"
+        )
+        raise typer.Exit(code=1)
+
+    results = tuple(
+        validate_stack(
+            target_dir,
+            tfvars_path=tfvars if len(targets) == 1 else None,
+            run_checkov=checkov,
+            require_iac_cli=strict_tools,
+            skip_iac_cli=skip_iac_cli,
+            reinit=reinit,
+        )
+        for target_dir in targets
+    )
+
+    if json_output:
+        import json as _json
+
+        typer.echo(_json.dumps([r.to_dict() for r in results], indent=2))
+    else:
+        console = create_console(theme)
+        render_validation_results(
+            console,
+            results,
+            version=CLI_VERSION,
+            theme_mode=theme,
+        )
+
+    if not all(r.passed for r in results):
+        raise typer.Exit(code=1)

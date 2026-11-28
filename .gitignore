@@ -30,6 +30,7 @@ Thumbs.db
 
 # Terraform / OpenTofu / Terragrunt local state & caches
 **/.terraform/
+**/.terraform.lock.hcl
 **/.terragrunt-cache/
 *.tfstate
 *.tfstate.*
@@ -37,7 +38,8 @@ crash.log
 override.tf
 override.tf.json
 
-# Default generated CLI output folder (terraform.tfvars.json & DECISION_REPORT.md)
+# Default generated plan bundles (terraform.tfvars.json & DECISION_REPORT.md)
+/plans/
 /out/
 
 # Local private reference scratch notes

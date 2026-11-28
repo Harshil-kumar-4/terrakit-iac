@@ -28,6 +28,13 @@ from terrakit.renderer import (
     render_tfvars_json,
     write_plan_artifacts,
 )
+from terrakit.validator import (
+    CheckStatus,
+    StackValidationResult,
+    ValidationCheck,
+    discover_all_stacks,
+    validate_stack,
+)
 
 __version__ = "0.1.0"
 
@@ -38,6 +45,7 @@ __all__ = [
     "TFVARS_FILENAME",
     "AvailabilityTier",
     "CatalogValidationError",
+    "CheckStatus",
     "CloudCatalog",
     "CloudProvider",
     "ComponentCategory",
@@ -49,15 +57,19 @@ __all__ = [
     "PlanStatus",
     "SecurityControls",
     "SecurityPosture",
+    "StackValidationResult",
     "TradeOffKind",
     "TradeOffOption",
+    "ValidationCheck",
     "VetoResult",
     "WorkloadType",
     "__version__",
     "build_tfvars_dict",
+    "discover_all_stacks",
     "load_catalog",
     "render_decision_report_md",
     "render_tfvars_json",
     "solve_plan",
+    "validate_stack",
     "write_plan_artifacts",
 ]
