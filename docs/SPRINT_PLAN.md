@@ -45,13 +45,13 @@
 ## Iteration 4 — Portable Agent Skill, CI & Launch Polish (Day 4–5)
 **Objective:** Package the AI-native workflow, add GitHub Actions CI, and make the repository immediately impressive to any engineer or hiring manager.
 
-- [ ] Write `skills/terrakit/SKILL.md` with clear trigger rules, constraint-interview protocol, CLI invocation steps, and safety rules (never bypass a Terrakit veto; never run `apply` without human approval).
-- [ ] Add `.github/workflows/ci.yml` running `ruff`, `mypy`, `pytest`, and `tofu validate` on every push/PR.
-- [ ] Write a crisp `README.md` with:
-  - The 1-line thesis (*"Generating HCL is solved. Choosing safe multi-cloud topologies isn't."*)
+- [x] Write `skills/terrakit/SKILL.md` with clear trigger rules, constraint-interview protocol, CLI invocation steps, and safety rules (never bypass a Terrakit veto; never run `apply` without human approval).
+- [x] Add `.github/workflows/ci.yml` running `ruff`, `mypy`, `pytest`, and `tofu validate` on every push/PR.
+- [x] Write a crisp `README.md` with:
+  - The 1-line thesis (*"Generating HCL is solved. Choosing safe multi-cloud topologies under real budgets isn't."*)
   - Architecture diagram (Mermaid)
   - 30-second Quickstart (both CLI and Agent Skill usage)
   - Example Feasible Plan output & Example Constraint Veto output.
-- [ ] Push to `https://github.com/Harshil-kumar-4/terrakit`, tag `v0.1.0`, and pin the repo on your GitHub profile.
+- [ ] Push to `https://github.com/Harshil-kumar-4/terrakit`, tag `v0.1.0`, and pin the repo on your GitHub profile *(ready after manual verification)*.
 
 **Exit Gate 4:** Green GitHub Actions badge on `main`, clean README, and working `terrakit` CLI + `SKILL.md` installable in under 60 seconds.
