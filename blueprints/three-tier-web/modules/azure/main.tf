@@ -105,13 +105,12 @@ resource "azurerm_user_assigned_identity" "workload" {
 }
 
 resource "azurerm_federated_identity_credential" "github_oidc" {
-  count               = var.secretless_oidc ? 1 : 0
-  name                = "${local.name_prefix}-github-oidc"
-  resource_group_name = azurerm_resource_group.this.name
-  parent_id           = azurerm_user_assigned_identity.workload.id
-  audience            = ["api://AzureADTokenExchange"]
-  issuer              = "https://token.actions.githubusercontent.com"
-  subject             = var.github_oidc_subject
+  count                     = var.secretless_oidc ? 1 : 0
+  name                      = "${local.name_prefix}-github-oidc"
+  user_assigned_identity_id = azurerm_user_assigned_identity.workload.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = "https://token.actions.githubusercontent.com"
+  subject                   = var.github_oidc_subject
 }
 
 resource "azurerm_key_vault" "this" {
