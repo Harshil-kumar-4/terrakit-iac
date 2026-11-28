@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "terrakit"
+version = "0.1.0"
+description = "Constraint-Driven Multi-Cloud IaC Planner & Portable AI Agent Skill"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Harshil Kumar" },
+]
+keywords = ["terraform", "opentofu", "terragrunt", "iac", "finops", "cloud-security", "ai-agent-skill"]
+dependencies = [
+    "pydantic>=2.7.0,<3.0.0",
+    "rich>=13.7.0,<15.0.0",
+    "typer>=0.12.0,<1.0.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Harshil-kumar-4/terrakit"
+
+[project.scripts]
+terrakit = "terrakit.cli:app"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11.0",
+    "pytest>=8.2.0",
+    "ruff>=0.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.11.0",
+    "pytest>=8.2.0",
+    "ruff>=0.6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/terrakit"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"catalog" = "terrakit/_bundled_catalog"
+"skills" = "terrakit/_bundled_skills"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "C4",
+    "PIE",
+    "RUF",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+warn_unreachable = true
+show_error_codes = true

@@ -1,0 +1,44 @@
+# Byte-compiled / Python caches / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Build & packaging artifacts
+build/
+dist/
+*.egg-info/
+
+# Test, lint & type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets & local environment overrides
+.env
+.env.*
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Terraform / OpenTofu / Terragrunt local state & caches
+**/.terraform/
+**/.terragrunt-cache/
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+
+# Default generated CLI output folder (terraform.tfvars.json & DECISION_REPORT.md)
+/out/
+
+# Local private reference scratch notes
+/reference-docs/
