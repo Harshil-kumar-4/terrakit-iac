@@ -395,10 +395,37 @@ def run_iac_validate(
     env["TF_DATA_DIR"] = str(data_dir)
 
     providers_dir = data_dir / "providers"
-    if reinit or not providers_dir.is_dir():
-        init_cmd = [str(binary), "init", "-backend=false", "-input=false", "-no-color"]
-        init_proc = subprocess.run(
-            init_cmd,
+    lock_file = stack_dir / ".terraform.lock.hcl"
+    had_lockfile = lock_file.is_file()
+
+    try:
+        if reinit or not providers_dir.is_dir() or not had_lockfile:
+            init_cmd = [str(binary), "init", "-backend=false", "-input=false", "-no-color"]
+            init_proc = subprocess.run(
+                init_cmd,
+                cwd=stack_dir,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if init_proc.returncode != 0:
+                err_msg = (init_proc.stderr or init_proc.stdout).strip().splitlines()
+                short_err = err_msg[-1] if err_msg else "init failed"
+                return (
+                    tool_name,
+                    ValidationCheck(
+                        name="iac_validate",
+                        status=CheckStatus.FAILED,
+                        detail=f"{tool_name} init -backend=false failed: {short_err}",
+                    ),
+                    (),
+                )
+
+        val_cmd = [str(binary), "validate", "-json", "-no-color"]
+        val_proc = subprocess.run(
+            val_cmd,
             cwd=stack_dir,
             env=env,
             stdin=subprocess.DEVNULL,
@@ -406,29 +433,9 @@ def run_iac_validate(
             text=True,
             check=False,
         )
-        if init_proc.returncode != 0:
-            err_msg = (init_proc.stderr or init_proc.stdout).strip().splitlines()
-            short_err = err_msg[-1] if err_msg else "init failed"
-            return (
-                tool_name,
-                ValidationCheck(
-                    name="iac_validate",
-                    status=CheckStatus.FAILED,
-                    detail=f"{tool_name} init -backend=false failed: {short_err}",
-                ),
-                (),
-            )
-
-    val_cmd = [str(binary), "validate", "-json", "-no-color"]
-    val_proc = subprocess.run(
-        val_cmd,
-        cwd=stack_dir,
-        env=env,
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    finally:
+        if not had_lockfile and lock_file.is_file():
+            lock_file.unlink(missing_ok=True)
 
     try:
         parsed = json.loads(val_proc.stdout)
