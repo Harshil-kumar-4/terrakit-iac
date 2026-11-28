@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-blueprints:
+    name: Python Engine, Type Gate & OpenTofu Blueprints
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --locked --dev
+
+      - name: Run Ruff linter
+        run: uv run ruff check src tests
+
+      - name: Run strict Mypy type checker
+        run: uv run mypy src tests
+
+      - name: Run Pytest suite (Exit Gates 1 & 2)
+        run: uv run pytest -v
+
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_wrapper: false
+
+      - name: Cache OpenTofu provider plugins
+        uses: actions/cache@v4
+        with:
+          path: /tmp/terrakit-tf-plugin-cache
+          key: opentofu-providers-${{ runner.os }}-v1
+
+      - name: Validate all 6 multi-cloud blueprint stacks (Exit Gate 3)
+        run: uv run terrakit validate --all --strict-tools
+
+      - name: End-to-end CLI Veto & Feasible smoke check
+        run: |
+          set +e
+          uv run terrakit plan --cloud azure --posture enterprise_hardened --budget 150
+          VETO_CODE=$?
+          set -e
+          if [ "$VETO_CODE" -ne 2 ]; then
+            echo "Expected exit code 2 on infeasible enterprise_hardened budget, got $VETO_CODE"
+            exit 1
+          fi
+
+          uv run terrakit plan \
+            --cloud azure \
+            --posture enterprise_hardened \
+            --availability prod_ha \
+            --budget 550
+
+          uv run terrakit validate \
+            --stack blueprints/three-tier-web/stacks/azure/enterprise_hardened \
+            --tfvars plans/terraform.tfvars.json \
+            --strict-tools
+
+          uv run terrakit init-skill --target /tmp/agent-skill-smoke
+          test -f /tmp/agent-skill-smoke/SKILL.md
