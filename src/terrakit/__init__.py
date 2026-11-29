@@ -1,4 +1,4 @@
-"""Terrakit — Constraint-Driven Multi-Cloud IaC Planner."""
+"""Terrakit-IaC — Constraint-Driven Multi-Cloud IaC Planner."""
 
 from terrakit.catalog import CatalogValidationError, load_catalog
 from terrakit.models import (
@@ -36,7 +36,7 @@ from terrakit.validator import (
     validate_stack,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "DECISION_REPORT_FILENAME",

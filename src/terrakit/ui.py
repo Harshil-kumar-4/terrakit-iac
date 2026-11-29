@@ -212,7 +212,7 @@ def _print_header(
     g = glyphs_for(console)
     line = Text()
     line.append(f"  {g.diamond} ", style=palette.primary)
-    line.append("terrakit", style=f"bold {palette.text_primary}")
+    line.append("terrakit-iac", style=f"bold {palette.text_primary}")
     line.append(f" v{version}", style=palette.text_muted)
     if catalog_version is not None:
         line.append(f"  {g.bullet}  catalog v{catalog_version}", style=palette.text_muted)
@@ -307,27 +307,27 @@ def render_home_screen(
     cmd_table.add_column("Description", style=palette.text_secondary)
 
     cmd_table.add_row(
-        "terrakit interactive",
+        "terrakit-iac interactive",
         "Guided arrow-key planner with live trade-off navigation",
     )
     cmd_table.add_row(
-        "terrakit plan",
+        "terrakit-iac plan",
         "Solve constraints and write terraform.tfvars.json + DECISION_REPORT.md",
     )
     cmd_table.add_row(
-        "terrakit explain",
+        "terrakit-iac explain",
         "Dry-run cost and security rationale without writing files",
     )
     cmd_table.add_row(
-        "terrakit catalog",
+        "terrakit-iac catalog",
         "Browse all 18 Azure, AWS, and GCP profiles side by side",
     )
     cmd_table.add_row(
-        "terrakit validate",
+        "terrakit-iac validate",
         "Validate OpenTofu/Terraform blueprint stacks and tfvars contracts",
     )
     cmd_table.add_row(
-        "terrakit init-skill",
+        "terrakit-iac init-skill",
         "Install portable SKILL.md into any repository",
     )
 
@@ -336,9 +336,9 @@ def render_home_screen(
         Padding(
             Text.assemble(
                 (f"{g.pointer} Start with ", palette.text_muted),
-                ("terrakit interactive", f"bold {palette.sky}"),
+                ("terrakit-iac interactive", f"bold {palette.sky}"),
                 ("  or  ", palette.text_muted),
-                ("terrakit --help", palette.text_secondary),
+                ("terrakit-iac --help", palette.text_secondary),
             ),
             (0, 0, 1, 2),
         )
@@ -532,7 +532,7 @@ def render_feasible_dashboard(
             Text.assemble(
                 (f"  {g.pointer} Dry-run complete (no files written). ", palette.text_muted),
                 (
-                    f"terrakit plan --cloud {profile.cloud.value} "
+                    f"terrakit-iac plan --cloud {profile.cloud.value} "
                     f"--posture {profile.posture.value} "
                     f"--availability {profile.availability.value} "
                     f"--budget {whole_budget}",

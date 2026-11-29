@@ -91,13 +91,13 @@ def _format_cli_command(
     availability: AvailabilityTier,
     budget_usd: Decimal,
 ) -> str:
-    """Render an exact, copy-pasteable terrakit plan CLI command."""
+    """Render an exact, copy-pasteable terrakit-iac plan CLI command."""
     # Round up fractional-cent/dollar ceilings to integer USD if needed for clean integer budgets,
     # or emit exact integer when .00 else next whole dollar ceiling so `--budget` (positive int)
     # in the CLI contract always succeeds.
     whole_dollars = budget_usd.to_integral_value(rounding="ROUND_CEILING")
     return (
-        f"terrakit plan --cloud {cloud.value} --posture {posture.value} "
+        f"terrakit-iac plan --cloud {cloud.value} --posture {posture.value} "
         f"--availability {availability.value} --budget {whole_dollars}"
     )
 

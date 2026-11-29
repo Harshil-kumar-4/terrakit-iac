@@ -85,7 +85,7 @@ variable "container_image" {
 variable "github_oidc_subject" {
   description = "GitHub Actions OIDC subject claim authorized for secretless deployments."
   type        = string
-  default     = "repo:Harshil-kumar-4/terrakit:ref:refs/heads/main"
+  default     = "repo:Harshil-kumar-4/terrakit-iac:ref:refs/heads/main"
 }
 
 variable "common_tags" {

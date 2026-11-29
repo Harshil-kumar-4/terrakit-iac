@@ -193,12 +193,13 @@ def test_json_output_mode_preserves_exit_codes_and_machine_schema(tmp_path: Path
 def test_home_navigator_version_and_catalog_commands() -> None:
     home = runner.invoke(app, [])
     assert home.exit_code == 0
-    assert "terrakit" in home.stdout
-    assert "terrakit interactive" in home.stdout
+    assert "terrakit-iac" in home.stdout
+    assert "terrakit-iac interactive" in home.stdout
 
     ver = runner.invoke(app, ["--version"])
     assert ver.exit_code == 0
-    assert "terrakit" in ver.stdout
+    assert "terrakit-iac" in ver.stdout
+    assert "0.1.1" in ver.stdout
 
     cat = runner.invoke(app, ["catalog", "--cloud", "aws", "--budget", "200"])
     assert cat.exit_code == 0
@@ -207,7 +208,7 @@ def test_home_navigator_version_and_catalog_commands() -> None:
 
 
 def test_init_skill_copies_skill_md_and_respects_force(tmp_path: Path) -> None:
-    target_dir = tmp_path / ".agents" / "skills" / "terrakit"
+    target_dir = tmp_path / ".agents" / "skills" / "terrakit-iac"
     first = runner.invoke(app, ["init-skill", "--target", str(target_dir)])
     assert first.exit_code == 0
     skill_file = target_dir / "SKILL.md"

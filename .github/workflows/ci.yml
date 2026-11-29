@@ -49,12 +49,12 @@ jobs:
           key: opentofu-providers-${{ runner.os }}-v1
 
       - name: Validate all 6 multi-cloud blueprint stacks (Exit Gate 3)
-        run: uv run terrakit validate --all --strict-tools
+        run: uv run terrakit-iac validate --all --strict-tools
 
       - name: End-to-end CLI Veto & Feasible smoke check
         run: |
           set +e
-          uv run terrakit plan --cloud azure --posture enterprise_hardened --budget 150
+          uv run terrakit-iac plan --cloud azure --posture enterprise_hardened --budget 150
           VETO_CODE=$?
           set -e
           if [ "$VETO_CODE" -ne 2 ]; then
@@ -62,16 +62,16 @@ jobs:
             exit 1
           fi
 
-          uv run terrakit plan \
+          uv run terrakit-iac plan \
             --cloud azure \
             --posture enterprise_hardened \
             --availability prod_ha \
             --budget 550
 
-          uv run terrakit validate \
+          uv run terrakit-iac validate \
             --stack blueprints/three-tier-web/stacks/azure/enterprise_hardened \
             --tfvars plans/terraform.tfvars.json \
             --strict-tools
 
-          uv run terrakit init-skill --target /tmp/agent-skill-smoke
+          uv run terrakit-iac init-skill --target /tmp/agent-skill-smoke
           test -f /tmp/agent-skill-smoke/SKILL.md

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "terrakit-iac"
-version = "0.1.0"
+version = "0.1.1"
 description = "Constraint-Driven Multi-Cloud IaC Planner & Portable AI Agent Skill"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -33,12 +33,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Harshil-kumar-4/terrakit"
-Repository = "https://github.com/Harshil-kumar-4/terrakit"
-Issues = "https://github.com/Harshil-kumar-4/terrakit/issues"
+Homepage = "https://github.com/Harshil-kumar-4/terrakit-iac"
+Repository = "https://github.com/Harshil-kumar-4/terrakit-iac"
+Issues = "https://github.com/Harshil-kumar-4/terrakit-iac/issues"
 
 [project.scripts]
-terrakit = "terrakit.cli:app"
+terrakit-iac = "terrakit.cli:app"
 
 [dependency-groups]
 dev = [

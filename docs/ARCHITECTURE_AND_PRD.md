@@ -1,7 +1,8 @@
-# Terrakit — Architecture & Product Specification (v1.0)
+# Terrakit-IaC — Architecture & Product Specification (v1.0)
 
 > **Tagline:** Constraint-Driven Multi-Cloud IaC Planner & Portable Agent Skill  
-> **Target Repository:** `https://github.com/Harshil-kumar-4/terrakit`  
+> **Target Repository:** `https://github.com/Harshil-kumar-4/terrakit-iac`  
+> **PyPI & CLI Binary:** `terrakit-iac`  
 > **Core Principle:** *AI gathers intent. Deterministic Python solves cost & posture constraints. OpenTofu/Terraform executes DRY blueprints.*
 
 ---
@@ -22,12 +23,12 @@ In 2026, generating boilerplate `.tf` files is solved—any AI coding agent can 
 User / Developer (or AI Coding Agent via SKILL.md)
         │
         ▼  Declares Intent: cloud, posture, budget_usd, availability, workload
-┌──────────────────────────────────────────────────────────┐
-│  LAYER 3: Portable Agent Skill (skills/terrakit/SKILL.md)│
-│  Teaches Claude Code / Cursor / Antigravity / Copilot    │
-│  to gather constraints & call `terrakit` instead of      │
-│  hallucinating HCL from scratch.                         │
-└──────────────────────────┬───────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│  LAYER 3: Portable Agent Skill (skills/terrakit-iac/SKILL.md)│
+│  Teaches Claude Code / Cursor / Antigravity / Copilot        │
+│  to gather constraints & call `terrakit-iac` instead of      │
+│  hallucinating HCL from scratch.                             │
+└──────────────────────────┬───────────────────────────────────┘
                            │ invokes CLI
                            ▼
 ┌──────────────────────────────────────────────────────────┐
@@ -66,16 +67,16 @@ User / Developer (or AI Coding Agent via SKILL.md)
 1. **Zero LLM Math:** All monthly cost estimation uses Python `Decimal` from the versioned catalog (`catalog/hosting_profiles_v1.json`).
 2. **Fail-Closed Security Posture:** If `--posture enterprise_hardened` requires Private Endpoints / Private VPC + WAF + KMS and the user's `--budget` is below the minimum viable SKU sum, Terrakit **MUST VETO** the plan (exit code `2`), never silently drop security controls, and return the **exact minimum viable budget** + **closest valid trade-offs**.
 3. **Secretless by Default:** Every generated blueprint enforces OIDC / Managed Identity / Workload Identity Federation and native Secret Manager references—never plaintext credentials in `.tfvars`.
-4. **Deterministic Output:** Running `terrakit plan` with identical inputs and catalog version always produces byte-identical `terraform.tfvars.json` and `DECISION_REPORT.md`.
+4. **Deterministic Output:** Running `terrakit-iac plan` with identical inputs and catalog version always produces byte-identical `terraform.tfvars.json` and `DECISION_REPORT.md`.
 
 ---
 
 ## 4. Proposed Repository Structure
 
 ```text
-terrakit/
+terrakit-iac/
 ├── README.md                         # Clear value prop, architecture diagram, quickstart
-├── pyproject.toml                    # CLI entrypoint: `terrakit`
+├── pyproject.toml                    # PyPI & CLI entrypoint: `terrakit-iac`
 ├── src/
 │   └── terrakit/
 │       ├── __init__.py
@@ -101,7 +102,7 @@ terrakit/
 │           ├── aws/{public_rapid,enterprise_hardened}/
 │           └── gcp/{public_rapid,enterprise_hardened}/
 ├── skills/
-│   └── terrakit/
+│   └── terrakit-iac/
 │       └── SKILL.md                  # Portable AI Agent Skill
 ├── tests/
 │   ├── test_planner.py               # Feasible plans, budget vetoes, posture invariants
@@ -116,17 +117,17 @@ terrakit/
 
 ## 5. CLI Commands & UX Contract (v1)
 
-- `terrakit` (no subcommand)
+- `terrakit-iac` (no subcommand)
   - Displays a calm, low-glare Control Plane landing screen styled after the FinOps-story jewel-tone palette (`--theme dark|light`) with quick command navigation.
-- `terrakit interactive`
+- `terrakit-iac interactive`
   - Coding-agent style guided session using arrow-key option selection (no typing enum names, no parenthesized inline sample defaults) and automatic artifact export into the default `plans/` directory.
-- `terrakit plan --cloud azure --posture enterprise_hardened --budget 550 --availability prod_ha`
+- `terrakit-iac plan --cloud azure --posture enterprise_hardened --budget 550 --availability prod_ha`
   - Evaluates constraints, prints a calm FinOps-themed verdict summary (or raw `--json`), and writes byte-deterministic `terraform.tfvars.json` + `DECISION_REPORT.md` to the default `plans/` folder (overridable with `--out`), or exits `2` with a Constraint Veto breakdown + closest valid trade-offs and zero emitted `.tfvars`.
-- `terrakit explain --cloud aws --posture public_rapid --budget 150`
+- `terrakit-iac explain --cloud aws --posture public_rapid --budget 150`
   - Dry-run architectural rationale and cost/posture evaluation without writing files.
-- `terrakit catalog [--cloud ...] [--posture ...] [--budget ...]`
+- `terrakit-iac catalog [--cloud ...] [--posture ...] [--budget ...]`
   - Browses all 18 multi-cloud hosting profiles side by side with optional budget fit indicators.
-- `terrakit validate --stack blueprints/three-tier-web/stacks/azure/public_rapid`
+- `terrakit-iac validate --stack blueprints/three-tier-web/stacks/azure/public_rapid`
   - Runs `tofu validate` / `terraform validate` (and `checkov` if installed) against the planned stack.
-- `terrakit init-skill --target .agents/skills/terrakit`
-  - Copies the portable `SKILL.md` into any developer repository so their AI coding agent can immediately use Terrakit.
+- `terrakit-iac init-skill --target .agents/skills/terrakit-iac`
+  - Copies the portable `SKILL.md` into any developer repository so their AI coding agent can immediately use Terrakit-IaC.

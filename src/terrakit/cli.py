@@ -39,11 +39,11 @@ from terrakit.ui import (
 )
 from terrakit.validator import discover_all_stacks, validate_stack
 
-CLI_VERSION = "0.1.0"
+CLI_VERSION = "0.1.1"
 DEFAULT_PLANS_DIR = Path("plans")
 
 app = typer.Typer(
-    name="terrakit",
+    name="terrakit-iac",
     help=(
         "Constraint-Driven Multi-Cloud IaC Planner & Portable AI Agent Skill.\n\n"
         "AI gathers intent. Deterministic Python solves cost & posture constraints. "
@@ -71,11 +71,11 @@ def _parse_budget_cli(raw_budget: str) -> Decimal:
 
 def _resolve_bundled_skill_path() -> Path:
     package_dir = Path(__file__).resolve().parent
-    repo_candidate = package_dir.parents[1] / "skills" / "terrakit" / "SKILL.md"
+    repo_candidate = package_dir.parents[1] / "skills" / "terrakit-iac" / "SKILL.md"
     if repo_candidate.is_file():
         return repo_candidate
 
-    bundled_candidate = package_dir / "_bundled_skills" / "terrakit" / "SKILL.md"
+    bundled_candidate = package_dir / "_bundled_skills" / "terrakit-iac" / "SKILL.md"
     if bundled_candidate.is_file():
         return bundled_candidate
 
@@ -131,7 +131,7 @@ def main_callback(
         palette = get_palette(theme)
         console.print(
             Text.assemble(
-                ("terrakit ", f"bold {palette.primary}"),
+                ("terrakit-iac ", f"bold {palette.primary}"),
                 (f"v{CLI_VERSION}", palette.teal),
             )
         )
@@ -413,7 +413,7 @@ def interactive_command(
     console.print(
         Text.assemble(
             (f"  {g.diamond} ", palette.primary),
-            ("terrakit", f"bold {palette.text_primary}"),
+            ("terrakit-iac", f"bold {palette.text_primary}"),
             (f"  {g.bullet}  ", palette.border_strong),
             ("interactive session", palette.text_muted),
         )
@@ -587,7 +587,7 @@ def init_skill_command(
             "-t",
             help="Target directory where SKILL.md will be installed.",
         ),
-    ] = Path(".agents/skills/terrakit"),
+    ] = Path(".agents/skills/terrakit-iac"),
     force: Annotated[
         bool,
         typer.Option("--force", "-f", help="Overwrite an existing SKILL.md if present."),
