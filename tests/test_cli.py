@@ -199,7 +199,7 @@ def test_home_navigator_version_and_catalog_commands() -> None:
     ver = runner.invoke(app, ["--version"])
     assert ver.exit_code == 0
     assert "terrakit-iac" in ver.stdout
-    assert "0.1.1" in ver.stdout
+    assert "0.1.0" in ver.stdout
 
     cat = runner.invoke(app, ["catalog", "--cloud", "aws", "--budget", "200"])
     assert cat.exit_code == 0

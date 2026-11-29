@@ -39,7 +39,7 @@ from terrakit.ui import (
 )
 from terrakit.validator import discover_all_stacks, validate_stack
 
-CLI_VERSION = "0.1.1"
+CLI_VERSION = "0.1.0"
 DEFAULT_PLANS_DIR = Path("plans")
 
 app = typer.Typer(

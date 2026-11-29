@@ -52,6 +52,6 @@
   - Architecture diagram (Mermaid)
   - 30-second Quickstart (both CLI and Agent Skill usage)
   - Example Feasible Plan output & Example Constraint Veto output.
-- [x] Unify package, CLI command, and repository naming under `terrakit-iac` (`v0.1.1`) for clean PyPI & GitHub distribution.
+- [x] Unify package, CLI command, and repository naming under `terrakit-iac` (`v0.1.0`) for clean PyPI & GitHub distribution.
 
 **Exit Gate 4:** Green GitHub Actions badge on `main`, clean README, and working `terrakit-iac` CLI + `SKILL.md` installable in under 60 seconds.

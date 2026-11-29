@@ -212,7 +212,7 @@ Then prompt your coding agent naturally:
 ```text
 $ terrakit-iac plan --cloud azure --posture enterprise_hardened --availability prod_ha --budget 550
 
-  ◆ terrakit-iac v0.1.1  ·  catalog v1.0.0  ·  Plan
+  ◆ terrakit-iac v0.1.0  ·  catalog v1.0.0  ·  Plan
 ───────────────────────────────────────────────────────────────────────────────
 
   ╭─────────────────────────────────────────────────────────────────────────╮
@@ -237,7 +237,7 @@ $ terrakit-iac plan --cloud azure --posture enterprise_hardened --availability p
 ```text
 $ terrakit-iac plan --cloud aws --posture enterprise_hardened --availability prod_ha --budget 300
 
-  ◆ terrakit-iac v0.1.1  ·  catalog v1.0.0  ·  Policy Gate
+  ◆ terrakit-iac v0.1.0  ·  catalog v1.0.0  ·  Policy Gate
 ───────────────────────────────────────────────────────────────────────────────
 
   ╭─────────────────────────────────────────────────────────────────────────╮
