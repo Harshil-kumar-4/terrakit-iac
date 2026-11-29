@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terrakit-IaC — Constraint-Driven Multi-Cloud IaC Planner</title>
+  <meta name="description" content="Generate production-ready multi-cloud infrastructure with strict security postures and budget guardrails via a beautiful CLI experience.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="bg-elements" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="nav-header">
+    <a class="nav-brand" href="https://github.com/Harshil-kumar-4/terrakit-iac">
+      <span class="nav-brand-dot" aria-hidden="true"></span>
+      <span class="nav-brand-text">Terrakit-IaC</span>
+    </a>
+    <div class="nav-right-cluster">
+      <a href="https://harshil-kumar-4.github.io/portfolio/" target="_blank" rel="noopener noreferrer" class="nav-portfolio">
+        <span>Who am I</span><span aria-hidden="true">↗</span>
+      </a>
+      <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle Light or Dark Theme">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label" id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section reveal">
+      <div class="hero-content">
+        <div class="hero-badge">v0.1.0 Released</div>
+        <h1 class="hero-title">Beautiful, constraint-driven <br><span class="text-gradient">Infrastructure Planning</span></h1>
+        <p class="hero-subtitle">Terrakit-IaC enforces budget limits and security guardrails upfront across AWS, Azure, and GCP before you write a single line of Terraform.</p>
+        
+        <div class="hero-actions">
+          <div class="os-toggle">
+            <button class="os-btn active" data-os="ubuntu">Ubuntu / Linux</button>
+            <button class="os-btn" data-os="windows">Windows</button>
+          </div>
+          <div class="code-install">
+            <code id="install-cmd">uv tool install git+https://github.com/Harshil-kumar-4/terrakit-iac.git</code>
+            <button class="copy-btn" aria-label="Copy install command">Copy</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="terminal-mockup reveal interactive-glow">
+        <div class="terminal-header">
+          <span class="dot close"></span>
+          <span class="dot minimize"></span>
+          <span class="dot expand"></span>
+          <span class="terminal-title">terrakit-iac interactive</span>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line"><span class="t-prompt">◆</span> <span class="t-command">terrakit-iac</span> <span class="t-muted">· interactive session</span></div>
+          <div class="t-divider"></div>
+          <div class="t-line"><span class="t-success">✓</span> Target cloud provider <span class="t-highlight">GCP</span> <span class="t-muted">· Cloud Run v2 + Cloud SQL</span></div>
+          <div class="t-line"><span class="t-success">✓</span> Security posture <span class="t-highlight">enterprise_hardened</span> <span class="t-muted">· Private Endpoints, Managed WAF</span></div>
+          <div class="t-line"><span class="t-success">✓</span> Availability tier <span class="t-highlight">balanced</span> <span class="t-muted">· Always-warm API, Single-AZ DB</span></div>
+          <div class="t-line"><span class="t-prompt">▸</span> Monthly budget ceiling (USD)</div>
+          <div class="t-line typing-effect">500</div>
+          <br>
+          <div class="t-line"><span class="t-success">● FEASIBLE</span> <span class="t-muted">Estimated: $320.00/mo | Budget: $500.00/mo</span></div>
+          <div class="t-line t-action">Writing artifacts to ./out ... Done.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section reveal">
+      <div class="section-header">
+        <h2>Intelligent Configuration</h2>
+        <p>A multi-dimensional matrix of validated architectures across the top 3 cloud providers.</p>
+      </div>
+      
+      <div class="features-grid">
+        <div class="feature-card interactive-glow">
+          <div class="f-icon">☁️</div>
+          <h3>Multi-Cloud Ready</h3>
+          <p>Unified catalog mapping identical architectural tiers across AWS, Azure, and Google Cloud with predictable naming.</p>
+        </div>
+        <div class="feature-card interactive-glow">
+          <div class="f-icon">🛡️</div>
+          <h3>Enterprise Hardened</h3>
+          <p>Toggles for `public_rapid` prototyping or `enterprise_hardened` with Private Endpoints, WAF, KMS CMK, and Secretless OIDC.</p>
+        </div>
+        <div class="feature-card interactive-glow">
+          <div class="f-icon">💰</div>
+          <h3>FinOps Veto</h3>
+          <p>Calculates precise deterministic run rates. If your requested tier exceeds the budget ceiling, the CLI vetoes the plan and suggests trade-offs.</p>
+        </div>
+        <div class="feature-card interactive-glow">
+          <div class="f-icon">🤖</div>
+          <h3>Agent Skill Native</h3>
+          <p>Exports its own `SKILL.md` allowing AI agents (like Antigravity or Claude) to reliably plan infrastructure on your behalf.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section reveal">
+      <div class="section-header">
+        <h2>The Terrakit-IaC Difference</h2>
+        <p>Why modern infrastructure teams are shifting left on architecture validation.</p>
+      </div>
+      
+      <div class="comparison-grid">
+        <div class="comp-card without">
+          <div class="comp-header">Without Terrakit-IaC</div>
+          <ul class="comp-list">
+            <li><span class="comp-icon">❌</span> Manual Terraform trial-and-error</li>
+            <li><span class="comp-icon">❌</span> Surprise cloud bills at the end of the month</li>
+            <li><span class="comp-icon">❌</span> Inconsistent security guardrails across clouds</li>
+            <li><span class="comp-icon">❌</span> Hard to orchestrate safely with AI coding agents</li>
+          </ul>
+        </div>
+        <div class="comp-card with">
+          <div class="comp-header">With Terrakit-IaC</div>
+          <ul class="comp-list">
+            <li><span class="comp-icon">✅</span> Guided, constraint-driven infrastructure planning</li>
+            <li><span class="comp-icon">✅</span> Deterministic FinOps cost estimation &amp; auto-vetoes</li>
+            <li><span class="comp-icon">✅</span> Enterprise-hardened security baselines by default</li>
+            <li><span class="comp-icon">✅</span> Built-in <code>SKILL.md</code> enabling true AI agent autonomy</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="artifacts-section reveal">
+      <div class="section-header">
+        <h2>Deterministic Artifacts</h2>
+        <p>Terrakit generates clean, float-free inputs for your infrastructure pipelines.</p>
+      </div>
+      
+      <div class="artifacts-split">
+        <div class="artifact-card interactive-glow">
+          <div class="artifact-header">terraform.tfvars.json</div>
+          <pre><code>{
+  "cloud": "gcp",
+  "security_posture": "enterprise_hardened",
+  "availability_tier": "balanced",
+  "enable_private_endpoints": true,
+  "enable_waf": true,
+  "enable_kms_cmk": true,
+  "terrakit_metadata": {
+    "estimated_monthly_cost_usd": "320.00",
+    "version": "1.0.0"
+  }
+}</code></pre>
+        </div>
+        <div class="artifact-card interactive-glow">
+          <div class="artifact-header">DECISION_REPORT.md</div>
+          <div class="artifact-content">
+            <h4>Decision Rationale</h4>
+            <p><strong>Status:</strong> <span class="t-success">FEASIBLE</span></p>
+            <p>Targeted <code>gcp/enterprise_hardened/balanced</code> layout. Selected standard 2-vCPU CMEK Cloud SQL instances and active PSC isolation. Stack comfortably fits within the $500.00/mo envelope (Estimate: $320.00/mo, Headroom: $180.00/mo).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <p>&copy; 2026 Harshil Kumar. Open Source under MIT.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
